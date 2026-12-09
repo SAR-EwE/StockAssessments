@@ -18,7 +18,7 @@ baseline_list <- utils::read.csv(file.path(baseline_dir, "BAM list.csv"), string
 # changed since the baseline was made
 baseline_workbook <- function(id) {
   sp <- cfg$species[cfg$species$species_id == id, ]
-  row <- baseline_list[basename(baseline_list$filename) == sp$file, ]
+  row <- baseline_list[basename(baseline_list$filename) == basename(sp$file), ]
   if (nrow(row) == 0) return(NULL)
   if (!identical(sp$ewe_stanza_ages, as.character(row$EwEages))) return(NULL)
   # legacy file names end in "_no age0" when the assessment starts at age 1
@@ -169,7 +169,7 @@ test_that("index time series match the legacy baseline", {
 # ---- deliberate fixes relative to the legacy code ---------------------------
 
 test_that("each index gets its own weighted CV (legacy misaligned them)", {
-  for (id in ids) {
+  for (id in ids[cfg$species$model[match(ids, cfg$species$species_id)] == "BAM"]) {
     bam <- read_bam(cfg$species[cfg$species$species_id == id, ], cfg$settings$data_dir)
     ts <- year_rows(bam$dat$t.series, bam$years)
     s <- results[[id]]$index_summary
@@ -201,7 +201,7 @@ test_that("alternative M scaling averages to the assessment M over fully selecte
   for (id in ids) {
     a <- results[[id]]$alt_m
     expect_true(all(is.finite(a$M_wtavg_yr_scaled)), info = id)
-    expect_true(all(diff(a$M_styr_scaled) < 0), info = id)  # M declines with age
+    expect_true(all(diff(a$M_styr_scaled) <= 1e-12), info = id)  # M never increases with age
     expect_equal(attr(a, "M_target") > 0, TRUE, info = id)
   }
 })

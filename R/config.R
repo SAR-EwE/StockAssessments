@@ -8,6 +8,7 @@
 
 # Allowed values for coded columns
 CONFIG_CHOICES <- list(
+  model           = c("BAM", "SS3"),
   gutted_to_whole = c("none", "by_age", "mean_ratio_gt1"),
   altM_target     = c("M.constant", "M.oldest_age"),
   lw_length_unit  = c("mm", "cm"),
@@ -57,7 +58,9 @@ read_species_config <- function(path = "config/species.csv") {
   if (anyDuplicated(sp$file)) stop(path, ": duplicated file", call. = FALSE)
   sp$include <- as.logical(sp$include)
   if (anyNA(sp$include)) stop(path, ": include must be TRUE or FALSE", call. = FALSE)
-  for (col in c("gutted_to_whole", "altM_target", "lw_length_unit", "lw_weight_unit")) {
+  if (is.null(sp$model)) sp$model <- "BAM"
+  sp$model[is.na(sp$model)] <- "BAM"
+  for (col in c("model", "gutted_to_whole", "altM_target", "lw_length_unit", "lw_weight_unit")) {
     check_choices(sp, col, path)
   }
   sp$stanza_ages <- parse_stanza_ages(sp$ewe_stanza_ages)
@@ -106,11 +109,13 @@ load_config <- function(root = ".") {
     settings = settings,
     species  = read_species_config(file.path(cfg_dir, "species.csv")),
     fleets   = read_fleet_config(file.path(cfg_dir, "fleets.csv")),
-    indices  = read_index_config(file.path(cfg_dir, "indices.csv"))
+    indices  = read_index_config(file.path(cfg_dir, "indices.csv")),
+    region_shares = read_region_shares(file.path(cfg_dir, "region_shares.csv"))
   )
-  unknown <- setdiff(c(cfg$fleets$species_id, cfg$indices$species_id), cfg$species$species_id)
+  unknown <- setdiff(c(cfg$fleets$species_id, cfg$indices$species_id, cfg$region_shares$species_id),
+                     cfg$species$species_id)
   if (length(unknown) > 0) {
-    stop("fleets.csv/indices.csv reference unknown species_id: ", paste(unknown, collapse = ", "), call. = FALSE)
+    stop("fleets.csv/indices.csv/region_shares.csv reference unknown species_id: ", paste(unknown, collapse = ", "), call. = FALSE)
   }
   cfg
 }
@@ -150,7 +155,11 @@ validate_config <- function(cfg, lw_tolerance = 0.02) {
     id <- sp$species_id
     path <- file.path(cfg$settings$data_dir, sp$file)
     if (!file.exists(path)) {
-      add(id, "error", "file", paste("rdat not found:", path))
+      add(id, "error", "file", paste("assessment file not found:", path))
+      next
+    }
+    if (identical(sp$model, "SS3")) {
+      validate_ss3_species(sp, cfg, function(severity, check, msg) add(id, severity, check, msg))
       next
     }
     dat <- dget(path)

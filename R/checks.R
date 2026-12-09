@@ -37,9 +37,12 @@ reconciliation_checks <- function(bam, res) {
   out
 }
 
-#' Largest relative difference between paired check columns.
+#' Largest relative difference between paired check columns. A check table can
+#' name its own pairs in attr(chk, "pairs") (as the Stock Synthesis path does).
 check_max_rel_diff <- function(chk) {
   rel <- function(a, b) max(abs(a - b) / pmax(abs(b), 1e-6), na.rm = TRUE)
+  pairs <- attr(chk, "pairs")
+  if (!is.null(pairs)) return(vapply(pairs, function(p) rel(chk[[p[1]]], chk[[p[2]]]), numeric(1)))
   out <- c(biomass = rel(chk$B_jan1_calc_mt, chk$B_age_sum_mt),
            landings = rel(chk$L_fleet_sum_klb, chk$L_ts_klb))
   if (!is.null(chk$D_ts_klb)) out["discards"] <- rel(chk$D_fleet_sum_klb, chk$D_ts_klb)

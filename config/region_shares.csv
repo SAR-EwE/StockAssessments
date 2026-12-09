@@ -1,0 +1,6 @@
+species_id,component,share,basis,notes
+MUTSN,biomass,0.42,South Atlantic share of all landings (lb) 1981-2023,FOSS export data/glf_atl_landings/FOSS_landings_mutton_snapper.csv; commercial + MRIP recreational; stock assessed as one Southeast US area
+MUTSN,COM_LL,0.2399,South Atlantic share of commercial landings (lb) 1981-2023,Same FOSS file; confidential rows (2004 on) have no pounds and are left out
+MUTSN,COM_OTHER,0.2399,South Atlantic share of commercial landings (lb) 1981-2023,Same FOSS file; confidential rows (2004 on) have no pounds and are left out
+MUTSN,REC_E,1,Assessment fleet,REC_E (REC_EAST) tracks South Atlantic MRIP landings (r = 0.57); counted wholly as South Atlantic
+MUTSN,REC_W,0,Assessment fleet,REC_W (REC_WEST) tracks Gulf MRIP landings (r = 0.75); excluded

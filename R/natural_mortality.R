@@ -31,9 +31,16 @@ lorenzen_alt_m <- function(bam) {
     M.constant = p$M.constant,
     M.oldest_age = utils::tail(bam$dat$a.series$M, 1)
   )
+  lorenzen_from_weights(age_yr, w_kg, m_target, bam$dat$F.age, cfg$stanza_ages[[1]])
+}
+
+#' Lorenzen M by stanza from weight (kg) at monthly ages `age_yr` (years).
+#' `F_age` is a year x age matrix with ages as column names; `m_target` is
+#' the M the scaled curve averages to over the fully selected ages.
+lorenzen_from_weights <- function(age_yr, w_kg, m_target, F_age, stanza_ages) {
   m_target <- round(m_target, 3)
 
-  sel_ages <- fully_selected_ages(bam$dat$F.age)
+  sel_ages <- fully_selected_ages(F_age)
   in_window <- age_yr >= min(sel_ages) & age_yr <= max(sel_ages)
 
   m_yr <- 3 * (w_kg * 1000)^-0.288
@@ -44,7 +51,7 @@ lorenzen_alt_m <- function(bam) {
   survship <- cumprod(c(1, exp(-m_mo[-length(m_mo)])))
   survship_scaled <- cumprod(c(1, exp(-m_mo_scaled[-length(m_mo_scaled)])))
 
-  st <- cfg$stanza_ages[[1]]
+  st <- stanza_ages
   bounds <- c(st, max(age_yr))
   at_age <- function(x, age) x[which.min(abs(age_yr - age))]
   rows <- lapply(seq_along(st), function(i) {

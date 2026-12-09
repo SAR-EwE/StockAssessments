@@ -1,7 +1,8 @@
 # Global settings for the BAM -> EwE pipeline
 
-# Folder with the assessment .rdat files (relative to the repo root)
-data_dir: data/bam_rdats
+# Folder holding the assessment output (relative to the repo root); species.csv
+# file paths are relative to it, e.g. bam_rdats/BSB_SEDAR76.rdat
+data_dir: data
 
 # Ecopath base year and model area
 base_year: 1995

@@ -8,6 +8,7 @@
 process_species <- function(id, cfg) {
   sp_cfg <- cfg$species[cfg$species$species_id == id, ]
   if (nrow(sp_cfg) != 1) stop("Unknown species_id: ", id, call. = FALSE)
+  if (identical(sp_cfg$model, "SS3")) return(process_species_ss3(sp_cfg, cfg))
   bam <- read_bam(sp_cfg, cfg$settings$data_dir)
 
   res <- list(id = id, common_name = sp_cfg$common_name, file = sp_cfg$file,

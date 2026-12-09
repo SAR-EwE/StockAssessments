@@ -46,3 +46,7 @@ VSN,55,cO,landings,commercial,VSN,Commercial other
 VSN,55,cHTR,landings,commercial,VSN,Commercial cHTR (gear to confirm)
 VSN,55,HB,both,recreational,VSN,Headboat
 VSN,55,GR,both,recreational,VSN,General recreational
+MUTSN,79,COM_LL,landings,commercial,MUTSN,Commercial longline (Southeast US; scaled to South Atlantic share)
+MUTSN,79,COM_OTHER,both,commercial,MUTSN,Commercial other gears (Southeast US; scaled to South Atlantic share)
+MUTSN,79,REC_E,both,recreational,MUTSN,Recreational east (REC_EAST; South Atlantic)
+MUTSN,79,REC_W,both,recreational,MUTSN,Recreational west (REC_WEST; Gulf; region share 0)

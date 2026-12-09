@@ -37,9 +37,11 @@ README, then update the table below.
 | `SMACK_SEDAR78.rdat` | SA Spanish Mackerel | 78 | 1986–2020 | 0–10 | BAM; new species, needs EwE stanza ages |
 | `KMACK_SEDAR38_update.rep` | South Atlantic king mackerel | 38 update (2020) | 1900–2017 | 0–11+ | **Provisional; will be replaced.** See below |
 
-Mutton snapper (SEDAR 79) Stock Synthesis output is in `../SS_output/MUTSN_SEDAR79/`
-(base model `BaseModel_SRFS` and a sensitivity run). The pipeline needs a
-Stock Synthesis reader before it can use it. `covar.sso` files are not kept in git.
+Mutton snapper (SEDAR 79) Stock Synthesis output is in `../SS_output/MUTSN_SEDAR79/`.
+The pipeline uses the base model (`BaseModel_SRFS`), cut to the South
+Atlantic with `config/region_shares.csv`. The sensitivity run
+(`Sensitivity_Run_MRIP_origFES`) is kept for reference. `covar.sso` files are
+not kept in git.
 
 ### King mackerel: provisional
 

@@ -3,8 +3,9 @@
 This repo converts age-structured stock assessment outputs for South
 Atlantic reef fish into inputs for the SAR Ecopath with Ecosim (EwE) model.
 
-It reads Beaufort Assessment Model (BAM) output files (`.rdat`), groups
-assessment ages into EwE stanzas, and writes:
+It reads Beaufort Assessment Model (BAM) output files (`.rdat`) and Stock
+Synthesis output (`Report.sso`), groups assessment ages into EwE stanzas,
+and writes:
 
 - biomass, F, M and Z by stanza and year;
 - landings and dead discards by fleet and stanza (currently one EwE fleet per
@@ -17,9 +18,11 @@ assessment ages into EwE stanzas, and writes:
 
 Species currently processed: black sea bass, gag, greater amberjack, gray
 triggerfish, golden tilefish, red grouper, red porgy, red snapper, snowy
-grouper and vermilion snapper. Blueline tilefish and scamp rdats are in the
-repo but switched off. Mutton snapper will be added when its new Stock
-Synthesis assessment is available (see [Other assessment models](#other-assessment-models)).
+grouper and vermilion snapper (BAM), and mutton snapper (Stock Synthesis,
+cut from the Southeast US stock to the South Atlantic; see
+[Stock Synthesis assessments](#stock-synthesis-assessments)). Blueline tilefish and scamp rdats
+are in the repo but switched off. New files waiting to be configured, and the
+provisional king mackerel file, are listed in `data/bam_rdats/README.md`.
 
 ---
 
@@ -51,6 +54,8 @@ columns describe the rdat files, and the pipeline checks them for you.
 
    ```r
    install.packages(c("yaml", "openxlsx", "testthat"))
+   # Stock Synthesis output needs a current r4ss (CRAN's 1.44 can't read SS 3.30.21+ reports):
+   install.packages("r4ss", repos = c("https://r4ss.r-universe.dev", "https://cloud.r-project.org"))
    ```
 
    To use the exact package versions the outputs were made with, run
@@ -100,6 +105,7 @@ or a text editor. Keep the column names unchanged, and save as CSV.
 | Target M for the Lorenzen alternative M | `config/species.csv` | `altM_target` |
 | Which EwE fleet a BAM fleet's catch goes to | `config/fleets.csv` | `ewe_fleet` |
 | The selectivity summarized for an index | `config/indices.csv` | `selectivity` |
+| The South Atlantic share of a wider stock (e.g. mutton snapper) | `config/region_shares.csv` | `share` |
 
 The other config columns (file names, maturity column, gutted weight,
 length-weight units, fleet codes) describe the rdat files. Change them only
@@ -237,14 +243,49 @@ Follow the same steps with a new `species_id`. `suggest_config()` sets
 `include = FALSE` and leaves `ewe_stanza_ages` blank. Fill those in and set
 `include` to `TRUE`.
 
-### Other assessment models
+### Stock Synthesis assessments
 
-The pipeline reads **BAM** output only. An assessment from another model,
-such as Stock Synthesis (the new mutton snapper assessment) or ASAP, needs
-its own reader that returns the same structure as `read_bam()`: numbers,
-weight and M at age, catch at age by fleet, index series and selectivities,
-growth and length-weight parameters. Everything downstream of the reader can
-then be reused.
+Species with `model = SS3` in `config/species.csv` are read from a
+Stock Synthesis `Report.sso` with `r4ss` (`R/read_ss3.R`), following the
+approach of the WFS-FEM SS2EwE code. They produce the same outputs as the
+BAM species. To add one:
+
+1. **Put the model run** in `data/SS_output/<ID>_SEDAR<number>/`, keeping
+   `Report.sso` (plus the data, control, starter, forecast and `.par` files
+   for reference). `covar.sso` is large and not kept in git.
+2. **Add the rows by hand** (`suggest_config()` is BAM-only):
+   - `species.csv`: `file` = the path to `Report.sso` under `data/`,
+     `model = SS3`, and `lw_length_unit = cm`, `lw_weight_unit = kg`. Leave
+     `maturity_col` blank.
+   - `fleets.csv`: one row per Stock Synthesis fishing fleet, using its
+     fleet name as `bam_fleet`. Use `catch_type = both` if the model has dead
+     discards for that fleet.
+   - `indices.csv`: one row per fleet with CPUE observations. Set
+     `selectivity` to the fleet whose age selectivity should be summarized,
+     usually the same fleet.
+3. **If the stock extends beyond the South Atlantic,** add rows to
+   `config/region_shares.csv` (below): one `biomass` row and one row per
+   fishing fleet.
+4. **Run `validate_config(load_config())`.** It checks the rows against the
+   `Report.sso`: fleets, catch types, indices, selectivity fleets, stanza
+   ages and region shares.
+
+How the outputs are built:
+- **Biomass:** mid-year biomass at age (`batage`).
+- **Catch:** retained and dead-discard catch at age by fleet, from `catage`
+  and `discard_at_age` × each fleet's body weight at age, scaled to the
+  model's own yearly totals (`retain(B)`, `dead(B)`).
+- **M:** `Natural_Mortality` by year.
+- **Indices:** `cpue` (CV = the input log-scale SE).
+- **Life history:** growth, weight and maturity from `endgrowth`.
+
+Ages the model never fills are dropped. Mutton snapper recruits settle at
+age 1, so its stanzas start at age 1, as for BAM assessments that start at
+age 1.
+
+The king mackerel SEDAR 38 update file (`data/bam_rdats/KMACK_SEDAR38_update.rep`)
+is only the short Stock Synthesis report and can't be read this way. See
+`docs/kmack_sedar38_update.html` for the provisional rebuild.
 
 ---
 
@@ -252,8 +293,11 @@ then be reused.
 
 ```
 run_bam2ewe.R        runs the whole pipeline
-config/              species, fleet and index tables, plus global settings
+config/              species, fleet, index and region-share tables, plus global settings
 data/bam_rdats/      BAM .rdat output files (see data/bam_rdats/README.md)
+data/SS_output/      Stock Synthesis runs (Report.sso and input files)
+data/glf_atl_landings/  regional landings (NOAA FOSS) used for region shares
+docs/                notes, the SEDAR assessment table, king mackerel rebuild
 R/                   pipeline functions
 output/              generated EwE inputs (CSV tables + per-species xlsx)
 tests/testthat/      automated tests
@@ -269,6 +313,8 @@ renv.lock            package versions used
 | `config.R` | Load `config/` and validate it against the rdats |
 | `new_assessment.R` | `suggest_config()` / `write_suggested_config()` for new rdats |
 | `read_bam.R` | Read an rdat; model years; unit constants |
+| `read_ss3.R` | Read a Stock Synthesis `Report.sso` and process an SS3 species; SS3 config checks |
+| `region_shares.R` | Regional shares from a FOSS landings export; apply `region_shares.csv` |
 | `stanzas.R` | Age-to-stanza mapping, biomass and M by stanza |
 | `catch.R` | Landings and discards by fleet and stanza |
 | `indices.R` | Index series, CVs and selectivity summaries |
@@ -291,7 +337,7 @@ rdat (e.g. the scamp rdat says "SA Red Grouper").
 
 | Setting | Meaning |
 |---|---|
-| `data_dir` | Folder with the rdats |
+| `data_dir` | Folder that `species.csv` file paths are relative to (`data`) |
 | `base_year` | Ecopath base year (1995) |
 | `model_area_km2` | Model area used for t/km² (336,192) |
 | `index_cv` | `weighted` = `cv.U.*` (the CV used in the assessment fit), or `unweighted` |
@@ -301,7 +347,8 @@ rdat (e.g. the scamp rdat says "SA Red Grouper").
 | Column | Meaning |
 |---|---|
 | `species_id` | Short code; matches the file prefix, index names and EwE fleet |
-| `file` | rdat file in `data/bam_rdats/` |
+| `file` | Assessment file under `data/`, e.g. `bam_rdats/BSB_SEDAR76.rdat` or `SS_output/MUTSN_SEDAR79/BaseModel_SRFS/Report.sso` |
+| `model` | `BAM` or `SS3` |
 | `common_name` | Name used in outputs |
 | `include` | `TRUE` to process the species |
 | `ewe_stanza_ages` | Start age of each EwE stanza, e.g. `"0,1,4"`; `0` alone = single stanza |
@@ -326,8 +373,31 @@ rdat (e.g. the scamp rdat says "SA Red Grouper").
 
 | Column | Meaning |
 |---|---|
-| `bam_index` | Index code in `t.series` (`U.<code>.ob`) |
-| `selectivity` | `sel.age` element summarized for the index (blank = none) |
+| `bam_index` | Index code in `t.series` (`U.<code>.ob`); for SS3, the fleet name in `cpue` |
+| `selectivity` | `sel.age` element summarized for the index (blank = none); for SS3, a fleet name |
+
+**`region_shares.csv`:** shares that cut a stock assessed over a wider area
+(e.g. the whole Southeast US) to the South Atlantic. Biomass is multiplied by
+the `biomass` row, and each fleet's catch by its own row. A species with no
+rows is used whole.
+
+| Column | Meaning |
+|---|---|
+| `component` | `biomass`, or a fleet code from `fleets.csv` |
+| `share` | 0–1 |
+| `basis`, `notes` | Where the share comes from |
+
+For mutton snapper the shares come from the NOAA FOSS landings export in
+`data/glf_atl_landings/`, pooled over 1981–2023 with
+`foss_region_shares()`:
+- **Biomass:** 0.42, the South Atlantic share of all landings.
+- **Commercial fleets:** 0.2399, the South Atlantic share of commercial
+  landings, since those fleets cover both regions.
+- **`REC_E`:** 1, because it tracks South Atlantic recreational landings.
+- **`REC_W`:** 0, because it tracks the Gulf.
+
+From 2004 on, some confidential commercial landings have no pounds in the
+export and are left out; 18 of those rows are South Atlantic and 11 Gulf.
 
 ---
 
@@ -416,6 +486,10 @@ Rscript legacy/BAM2EwE_age0_corr.R
 ```
 
 ## Open questions
+
+- **Mutton snapper stanza ages:** `"0,1,4"` is provisional. Also, should the
+  pooled 1981–2023 region shares be replaced by annual or recent-period
+  shares?
 
 - **Missing selectivity:** the GAJ video index (VID) has no matching
   selectivity in its rdat, so its selectivity summary is blank. (GAJ HB

@@ -35,3 +35,10 @@ VSN,HB,sel.m.HB,Headboat CPUE,
 VSN,GR,sel.m.GR,General recreational CPUE,
 VSN,FST,sel.m.FST,MARMAP Florida snapper trap,
 VSN,CVID,sel.m.CVT,SERFS chevron trap/video,No CVID selectivity in rdat; uses chevron trap (legacy output NA)
+MUTSN,COM_LL,COM_LL,Commercial longline CPUE,Stock Synthesis fleet; selectivity is that fleet's age selectivity
+MUTSN,RVC_DT,RVC_DT,Reef Visual Census - Dry Tortugas,Stock Synthesis survey
+MUTSN,RVC_KEYS,RVC_KEYS,Reef Visual Census - Florida Keys,Stock Synthesis survey
+MUTSN,RVC_SEFL,RVC_SEFL,Reef Visual Census - southeast Florida,Stock Synthesis survey
+MUTSN,FIM_YOY,FIM_YOY,FWC Fisheries-Independent Monitoring young-of-year,Stock Synthesis survey
+MUTSN,GOM_VID,GOM_VID,Gulf reef fish video survey,Stock Synthesis survey; Gulf index
+MUTSN,SERFS_VID,SERFS_VID,SERFS video survey,Stock Synthesis survey; South Atlantic index

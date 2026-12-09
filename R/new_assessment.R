@@ -42,6 +42,10 @@ guess_sector <- function(code) {
 #' with data frames `species`, `fleets` and `indices`, in the column layout
 #' of the config CSVs.
 suggest_config <- function(file, species_id, common_name = NA, sedar = NA, root = ".") {
+  if (grepl("\\.sso$", file, ignore.case = TRUE)) {
+    stop("suggest_config() drafts rows for BAM rdats only. For Stock Synthesis output, add the rows by hand ",
+         "(see the README); validate_config() then checks them against the Report.sso.", call. = FALSE)
+  }
   dat <- dget(file)
   if (is.null(dat$a.series) || is.null(dat$CLD.est.mats)) {
     stop(basename(file), " is not a BAM rdat (no a.series / CLD.est.mats)", call. = FALSE)
@@ -66,9 +70,15 @@ suggest_config <- function(file, species_id, common_name = NA, sedar = NA, root 
   gutted <- grepl("gutted", dat$info$units.landings, ignore.case = TRUE)
   lw <- guess_lw_units(dat)
 
+  settings <- read_settings(file.path(cfg_dir, "settings.yml"))
+  data_root <- normalizePath(file.path(root, settings$data_dir), winslash = "/", mustWork = FALSE)
+  f_norm <- normalizePath(file, winslash = "/", mustWork = FALSE)
+  rel_file <- if (startsWith(f_norm, paste0(data_root, "/"))) substring(f_norm, nchar(data_root) + 2) else basename(file)
+
   species <- data.frame(
     species_id = species_id,
-    file = basename(file),
+    file = rel_file,
+    model = "BAM",
     common_name = common_name,
     include = if (existing) old_sp$include else FALSE,
     ewe_stanza_ages = if (existing) old_sp$ewe_stanza_ages else NA_character_,
