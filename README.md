@@ -66,11 +66,11 @@ columns describe the rdat files, and the pipeline checks them for you.
 
 ### Run the pipeline
 
-In RStudio, open `run_bam2ewe.R` and click **Source**. From a terminal in
+In RStudio, open `process_stock_assessments.R` and click **Source**. From a terminal in
 the repo root, run:
 
 ```bash
-Rscript run_bam2ewe.R
+Rscript process_stock_assessments.R
 ```
 
 It prints `Processing <species>` for each species and ends with
@@ -160,7 +160,7 @@ species can share an EwE fleet (e.g. `comm_handline`).
   codes that are still in the new rdat. New fleet codes start out assigned to
   the species' own fleet, so check them.
 
-## What `run_bam2ewe.R` does
+## What `process_stock_assessments.R` does
 
 1. **Loads the config** from `config/` and **checks it against every rdat**
    with `validate_config()`. It stops with a list of problems if any fleet,
@@ -292,18 +292,18 @@ is only the short Stock Synthesis report and can't be read this way. See
 ## Repository layout
 
 ```
-run_bam2ewe.R        runs the whole pipeline
-config/              species, fleet, index and region-share tables, plus global settings
-data/bam_rdats/      BAM .rdat output files (see data/bam_rdats/README.md)
-data/SS_output/      Stock Synthesis runs (Report.sso and input files)
-data/glf_atl_landings/  regional landings (NOAA FOSS) used for region shares
-docs/                notes, the SEDAR assessment table, king mackerel rebuild
-R/                   pipeline functions
-output/              generated EwE inputs (CSV tables + per-species xlsx)
-tests/testthat/      automated tests
-tests/baseline/      outputs of the original script, used for regression tests
-legacy/              original script, lightly edited to produce the baseline
-renv.lock            package versions used
+process_stock_assessments.R  runs the whole pipeline
+config/                      species, fleet, index and region-share tables, plus global settings
+data/bam_rdats/              BAM .rdat output files (see data/bam_rdats/README.md)
+data/SS_output/              Stock Synthesis runs (Report.sso and input files)
+data/glf_atl_landings/       regional landings (NOAA FOSS) used for region shares
+docs/                        notes, the SEDAR assessment table, king mackerel rebuild
+R/                           pipeline functions
+output/                      generated EwE inputs (CSV tables + per-species xlsx)
+tests/testthat/              automated tests
+tests/baseline/              outputs of the original script, used for regression tests
+legacy/                      original script, lightly edited to produce the baseline
+renv.lock                    package versions used
 ```
 
 ### R functions (`R/`)

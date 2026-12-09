@@ -1,9 +1,10 @@
-# Process BAM stock assessment outputs into Ecopath with Ecosim inputs.
+# Process stock assessment outputs (BAM and Stock Synthesis) into Ecopath with Ecosim inputs.
 #
 # Run from the repo root:
-#   Rscript run_bam2ewe.R
+#   Rscript process_stock_assessments.R
 #
-# Reads config/ and data/bam_rdats/, and writes:
+# Reads config/ and the assessment files under data/ (BAM rdats and Stock
+# Synthesis Report.sso), and writes:
 #   output/*.csv              combined tidy tables for all species
 #   output/xlsx/<id>.xlsx     one workbook per species
 
