@@ -18,24 +18,26 @@ SEDAR 55 vermilion snapper) are not in the repo and stay on OneDrive under
 | `GAG_SEDAR71.rdat` | SA Gag Grouper | 71 | 1962–2019 | 1–16 | yes |
 | `GAJ_SEDAR59.rdat` | SA Greater Amberjack | 59 | 1980–2017 | 1–10 | yes |
 | `GTF_SEDAR82.rdat` | SA gray triggerfish | 82 | 1982–2021 | 1–8 | yes |
-| `GTLF_SEDAR66.rdat` | Tilefish (golden tilefish) | 66 | 1972–2018 | 1–20 | yes |
+| `GTLF_SEDAR89.rdat` | Tilefish (golden tilefish) | 89 | 1972–2022 | 1–20 | yes (replaced SEDAR 66, 2026-12-09) |
 | `RGRP_SEDAR53_FESupdate.rdat` | SA Red Grouper | 53, FES update | 1976–2015 | 1–16 | yes |
 | `RPGY_SEDAR60.rdat` | Red Porgy | 60 | 1972–2017 | 1–14 | yes |
 | `RSN_SEDAR73_update.rdat` | SA Red Snapper | 73 update | 1950–2023 | 1–20 | yes |
 | `SCMP_SEDAR68.rdat` | **SA Red Grouper** (mislabeled; this is scamp) | 68 | 1969–2017 | 1–20 | no |
+| `SMACK_SEDAR78.rdat` | SA Spanish Mackerel | 78 | 1986–2020 | 0–10 | yes (added 2026-12-09; stanza ages provisional) |
 | `SNWY_SEDAR36_update.rdat` | SA Snowy Grouper | 36 update | 1974–2018 | 1–25 | yes |
 | `VSN_SEDAR55_FESupdate.rdat` | SA Vermilion Snapper | 55, FES update | 1946–2016 | 1–12 | yes |
 
 To add or replace an rdat, follow "Updating to a new assessment" in the main
 README, then update the table below.
 
-## Added 2026-12-09, not yet in the pipeline
+## Not in the pipeline
 
 | File | Species | SEDAR | Model years | Ages | Status |
 |---|---|---|---|---|---|
-| `GTLF_SEDAR89.rdat` | Tilefish (golden tilefish) | 89 | 1972–2022 | 1–20 | BAM; to replace `GTLF_SEDAR66` |
-| `SMACK_SEDAR78.rdat` | SA Spanish Mackerel | 78 | 1986–2020 | 0–10 | BAM; new species, needs EwE stanza ages |
 | `KMACK_SEDAR38_update.rep` | South Atlantic king mackerel | 38 update (2020) | 1900–2017 | 0–11+ | **Provisional; will be replaced.** See below |
+
+`GTLF_SEDAR89.rdat` has no `wgt.mt` column; weight in mt is taken as
+`wgt.klb` × 0.453592.
 
 Mutton snapper (SEDAR 79) Stock Synthesis output is in `../SS_output/MUTSN_SEDAR79/`.
 The pipeline uses the base model (`BaseModel_SRFS`), cut to the South

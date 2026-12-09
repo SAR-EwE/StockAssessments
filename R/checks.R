@@ -17,15 +17,13 @@ reconciliation_checks <- function(bam, res) {
   }
   naa_jan1 <- as.matrix(year_rows(d$N.age, bam$years))
   # B.age is in the assessment's biomass units (mt, or 1000 lb for some)
-  b_to_mt <- switch(d$info$units.biomass,
-    "metric tons" = 1,
-    "1000 lb" = KLB_TO_MT,
-    stop(bam$id, ": unexpected units.biomass '", d$info$units.biomass, "'", call. = FALSE)
-  )
+  ub <- d$info$units.biomass
+  b_to_mt <- if (ub == "metric tons") 1 else if (grepl("^1000 lb", ub)) KLB_TO_MT else      # e.g. "1000 lb whole"
+    stop(bam$id, ": unexpected units.biomass '", ub, "'", call. = FALSE)
   out <- data.frame(
     year = bam$years,
     B_age_sum_mt = rowSums(as.matrix(year_rows(d$B.age, bam$years))) * b_to_mt,
-    B_jan1_calc_mt = rowSums(sweep(naa_jan1, 2, d$a.series$wgt.mt, "*")),
+    B_jan1_calc_mt = rowSums(sweep(naa_jan1, 2, weight_at_age_mt(d$a.series), "*")),
     B_midyr_calc_mt = rowSums(res$B),
     L_ts_klb = ts$total.L.klb,
     L_fleet_sum_klb = sum_cld("Lw")

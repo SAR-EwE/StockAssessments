@@ -18,7 +18,7 @@ and writes:
 
 Species currently processed: black sea bass, gag, greater amberjack, gray
 triggerfish, golden tilefish, red grouper, red porgy, red snapper, snowy
-grouper and vermilion snapper (BAM), and mutton snapper (Stock Synthesis,
+grouper, vermilion snapper and Spanish mackerel (BAM), and mutton snapper (Stock Synthesis,
 cut from the Southeast US stock to the South Atlantic; see
 [Stock Synthesis assessments](#stock-synthesis-assessments)). Blueline tilefish and scamp rdats
 are in the repo but switched off. New files waiting to be configured, and the
@@ -487,9 +487,11 @@ Rscript legacy/BAM2EwE_age0_corr.R
 
 ## Open questions
 
-- **Mutton snapper stanza ages:** `"0,1,4"` is provisional. Also, should the
-  pooled 1981–2023 region shares be replaced by annual or recent-period
-  shares?
+- **Stanza ages:** mutton snapper `"0,1,4"` and Spanish mackerel `"0,1"`
+  are provisional. Spanish mackerel fleets `cP` and `cC` (read as pound net
+  and cast net) and its `YOY` index need confirming.
+- **Mutton snapper region shares:** should the pooled 1981–2023 shares be
+  replaced by annual or recent-period shares?
 
 - **Missing selectivity:** the GAJ video index (VID) has no matching
   selectivity in its rdat, so its selectivity summary is blank. (GAJ HB

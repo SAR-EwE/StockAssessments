@@ -20,10 +20,18 @@ sum_by_stanza <- function(mat, stanza) {
   out
 }
 
+#' Whole weight at age in mt per fish: a.series$wgt.mt, or wgt.klb x 0.453592
+#' for rdats that only give weight in 1000 lb (e.g. golden tilefish SEDAR 89).
+weight_at_age_mt <- function(a) {
+  if (!is.null(a$wgt.mt)) return(a$wgt.mt)
+  if (!is.null(a$wgt.klb)) return(a$wgt.klb * KLB_TO_MT)
+  stop("a.series has neither wgt.mt nor wgt.klb", call. = FALSE)
+}
+
 #' Mid-year biomass (mt) by year and stanza: mid-year numbers x weight (mt).
 stanza_biomass <- function(bam) {
   naa <- bam$dat$N.age.mdyr
-  baa <- sweep(naa, MARGIN = 2, bam$dat$a.series$wgt.mt, "*")
+  baa <- sweep(naa, MARGIN = 2, weight_at_age_mt(bam$dat$a.series), "*")
   out <- sum_by_stanza(baa, bam$stanza)
   rownames(out) <- bam$years
   out
