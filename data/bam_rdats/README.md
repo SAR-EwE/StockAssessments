@@ -23,7 +23,7 @@ SEDAR 55 vermilion snapper) are not in the repo and stay on OneDrive under
 | `RPGY_SEDAR60.rdat` | Red Porgy | 60 | 1972–2017 | 1–14 | yes |
 | `RSN_SEDAR73_update.rdat` | SA Red Snapper | 73 update | 1950–2023 | 1–20 | yes |
 | `SCMP_SEDAR68.rdat` | **SA Red Grouper** (mislabeled; this is scamp) | 68 | 1969–2017 | 1–20 | no |
-| `SMACK_SEDAR78.rdat` | SA Spanish Mackerel | 78 | 1986–2020 | 0–10 | yes (added 2026-12-09; stanza ages provisional) |
+| `SMACK_SEDAR78.rdat` | SA Spanish Mackerel | 78 | 1986–2020 | 0–10 | yes (added 2026-12-09) |
 | `SNWY_SEDAR36_update.rdat` | SA Snowy Grouper | 36 update | 1974–2018 | 1–25 | yes |
 | `VSN_SEDAR55_FESupdate.rdat` | SA Vermilion Snapper | 55, FES update | 1946–2016 | 1–12 | yes |
 
@@ -57,15 +57,16 @@ the reported values, and fleet landings match poorly after 1990.
 
 Use it only for **provisional inputs to build out the EwE model**. It will be
 replaced when the full model output (`Report.sso`, or the files to rerun the
-model) is available.
+model) is available. When it goes into the pipeline, its EwE stanzas are
+age 0 and 1+ (`ewe_stanza_ages = "0,1"`).
 
 ## Notes
 
 - **Scamp:** the species name stored in `SCMP_SEDAR68.rdat` is
   "SA Red Grouper". Code must identify species by file name, never by
   `info$species`.
-- **Mutton snapper:** not included. The old SEDAR 15A update file is ASAP3
-  output, not BAM. A new Stock Synthesis assessment will replace it.
+- **Mutton snapper:** the old SEDAR 15A update file (ASAP3 output) is not in
+  the repo. SEDAR 79 Stock Synthesis output is in `../SS_output/` (above).
 - **Units differ between assessments** (gutted vs. whole weight, `1000 lb` vs.
   metric tons, and different spawning-output units). See `info$units.*` in each
   file, or `tests/baseline/BAM list.csv`.

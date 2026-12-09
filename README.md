@@ -388,16 +388,19 @@ rows is used whole.
 | `basis`, `notes` | Where the share comes from |
 
 For mutton snapper the shares come from the NOAA FOSS landings export in
-`data/glf_atl_landings/`, pooled over 1981–2023 with
+`data/glf_atl_landings/`, pooled over 1995–2025 (the `years` column) with
 `foss_region_shares()`:
-- **Biomass:** 0.42, the South Atlantic share of all landings.
-- **Commercial fleets:** 0.2399, the South Atlantic share of commercial
+- **Biomass:** 0.4729, the South Atlantic share of all landings.
+- **Commercial fleets:** 0.1864, the South Atlantic share of commercial
   landings, since those fleets cover both regions.
 - **`REC_E`:** 1, because it tracks South Atlantic recreational landings.
 - **`REC_W`:** 0, because it tracks the Gulf.
 
 From 2004 on, some confidential commercial landings have no pounds in the
 export and are left out; 18 of those rows are South Atlantic and 11 Gulf.
+To change the period, recompute with
+`foss_region_shares(file, years = 1995:2025)` and update `share` and `years`.
+The tests check that the shares match the FOSS file for the stated years.
 
 ---
 
@@ -486,12 +489,6 @@ Rscript legacy/BAM2EwE_age0_corr.R
 ```
 
 ## Open questions
-
-- **Stanza ages:** mutton snapper `"0,1,4"` and Spanish mackerel `"0,1"`
-  are provisional. Spanish mackerel fleets `cP` and `cC` (read as pound net
-  and cast net) and its `YOY` index need confirming.
-- **Mutton snapper region shares:** should the pooled 1981–2023 shares be
-  replaced by annual or recent-period shares?
 
 - **Missing selectivity:** the GAJ video index (VID) has no matching
   selectivity in its rdat, so its selectivity summary is blank. (GAJ HB

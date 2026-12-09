@@ -34,9 +34,9 @@
 "SCMP","COM","sel.m.COM","Commercial CPUE",
 "SCMP","REC","sel.m.REC","Recreational CPUE",
 "SCMP","CVT","sel.m.CVT","SERFS chevron trap",
-"SMACK","cH","sel.m.cH","Commercial handline CPUE",
-"SMACK","GR","sel.m.GR","General recreational CPUE",
-"SMACK","YOY",,"Young-of-year survey index (confirm)","No matching selectivity in rdat"
+"SMACK","cH","sel.m.cH","Florida commercial handline trip tickets (SEDAR78-WP12)",
+"SMACK","GR","sel.m.GR","MRIP general recreational, harvested fish (SEDAR78-WP09)",
+"SMACK","YOY",,"SEAMAP-SA Coastal Trawl Survey age-0 recruitment index, 1989-2019 (SEDAR78-WP01, WP02)","Age-0 index; no selectivity vector in the rdat (selects age 0 only)"
 "SNWY","GR","sel.m.GR","General recreational CPUE",
 "SNWY","CVT","sel.m.CVT","SERFS chevron trap",
 "SNWY","vll","sel.m.vll","MARMAP vertical longline",

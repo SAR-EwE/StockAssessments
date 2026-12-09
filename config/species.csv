@@ -5,11 +5,11 @@
 "GAJ","bam_rdats/GAJ_SEDAR59.rdat","BAM","Greater amberjack",TRUE,"0,1,3","mat.female","none","M.oldest_age","mm","g",
 "GTF","bam_rdats/GTF_SEDAR82.rdat","BAM","Gray triggerfish",TRUE,"0","mat.female","none","M.constant","mm","kg","Single stanza in EwE"
 "GTLF","bam_rdats/GTLF_SEDAR89.rdat","BAM","Golden tilefish",TRUE,"0,1,4","mat.female","by_age","M.constant","mm","g","SEDAR 89 (replaces SEDAR 66); landings in gutted weight; no discard fleets; info$species is 'Tilefish'"
-"MUTSN","SS_output/MUTSN_SEDAR79/BaseModel_SRFS/Report.sso","SS3","Mutton snapper",TRUE,"0,1,4",,"none","M.oldest_age","cm","kg","Stock Synthesis base model (SRFS); Southeast US stock cut to the South Atlantic with config/region_shares.csv; stanza ages provisional"
+"MUTSN","SS_output/MUTSN_SEDAR79/BaseModel_SRFS/Report.sso","SS3","Mutton snapper",TRUE,"0,1,4",,"none","M.oldest_age","cm","kg","Stock Synthesis base model (SRFS); Southeast US stock cut to the South Atlantic with config/region_shares.csv; recruits settle at age 1"
 "RGRP","bam_rdats/RGRP_SEDAR53_FESupdate.rdat","BAM","Red grouper",TRUE,"0,1,4","mat.female","none","M.constant","mm","kg","FES update"
 "RPGY","bam_rdats/RPGY_SEDAR60.rdat","BAM","Red porgy",TRUE,"0,1,3","mat.fem.endyr","none","M.constant","mm","kg","Maturity is terminal-year female maturity"
 "RSN","bam_rdats/RSN_SEDAR73_update.rdat","BAM","Red snapper",TRUE,"0,1,4","mat.female","none","M.constant","mm","kg",
 "SCMP","bam_rdats/SCMP_SEDAR68.rdat","BAM","Scamp",FALSE,,"mat.female","none","M.constant","mm","kg","Not used in EwE yet; info$species is mislabeled 'SA Red Grouper'; no discard fleets"
-"SMACK","bam_rdats/SMACK_SEDAR78.rdat","BAM","Spanish mackerel",TRUE,"0,1","mat.female","none","M.constant","mm","kg","SEDAR 78; BAM includes age 0; stanza ages provisional (0,1 as for Gulf Spanish mackerel in WFS-FEM SS2EwE)"
+"SMACK","bam_rdats/SMACK_SEDAR78.rdat","BAM","Spanish mackerel",TRUE,"0,1","mat.female","none","M.constant","mm","kg","SEDAR 78; BAM includes age 0; stanzas age 0 and 1+"
 "SNWY","bam_rdats/SNWY_SEDAR36_update.rdat","BAM","Snowy grouper",TRUE,"0,1,5","mat.female","none","M.constant","mm","kg","No discard fleets"
 "VSN","bam_rdats/VSN_SEDAR55_FESupdate.rdat","BAM","Vermilion snapper",TRUE,"0,1,4","mat.female","none","M.constant","mm","g","FES update"

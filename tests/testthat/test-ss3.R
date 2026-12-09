@@ -48,10 +48,11 @@ for (id in ss_ids) {
   })
 }
 
-test_that("mutton snapper region shares match the FOSS landings file", {
-  s <- foss_region_shares(file.path(repo_root, "data/glf_atl_landings/FOSS_landings_mutton_snapper.csv"), 1981:2023)
+test_that("mutton snapper region shares match the FOSS landings file for their stated years", {
   sh <- cfg$region_shares[cfg$region_shares$species_id == "MUTSN", ]
-  expect_equal(sh$share[sh$component == "biomass"], round(s$share[s$collection == "All"], 2))
+  yy <- as.integer(strsplit(sh$years[sh$component == "biomass"], "-")[[1]])
+  s <- foss_region_shares(file.path(repo_root, "data/glf_atl_landings/FOSS_landings_mutton_snapper.csv"), yy[1]:yy[2])
+  expect_equal(sh$share[sh$component == "biomass"], round(s$share[s$collection == "All"], 4))
   expect_equal(sh$share[sh$component == "COM_LL"], round(s$share[s$collection == "Commercial"], 4))
   expect_equal(sh$share[sh$component == "COM_OTHER"], round(s$share[s$collection == "Commercial"], 4))
 })

@@ -16,7 +16,8 @@ foss_region_shares <- function(file, years, region = "South Atlantic") {
   x <- utils::read.csv(file, skip = 1, check.names = FALSE, stringsAsFactors = FALSE)
   x$lb <- suppressWarnings(as.numeric(gsub(",", "", x$Pounds)))
   x <- x[x$Year %in% years, ]
-  n_conf <- function(cl) sum(x$Collection %in% cl & x$Confidentiality == "Confidential" & is.na(x$lb))
+  conf <- x[x$Confidentiality == "Confidential" & is.na(x$lb), ]
+  n_conf <- function(cl) sum(conf$Collection %in% cl)
   x <- x[!is.na(x$lb), ]
   share <- function(d) sum(d$lb[d$`Region Name` == region]) / sum(d$lb)
   data.frame(
