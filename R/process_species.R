@@ -9,11 +9,12 @@ process_species <- function(id, cfg) {
   sp_cfg <- cfg$species[cfg$species$species_id == id, ]
   if (nrow(sp_cfg) != 1) stop("Unknown species_id: ", id, call. = FALSE)
   if (identical(sp_cfg$model, "SS3")) return(process_species_ss3(sp_cfg, cfg))
+  if (identical(sp_cfg$model, "SS3_REP")) return(process_species_ss3rep(sp_cfg, cfg))
   bam <- read_bam(sp_cfg, cfg$settings$data_dir)
 
   res <- list(id = id, common_name = sp_cfg$common_name, file = sp_cfg$file,
               ages = bam$ages,
-              units = c(list(model = "BAM"), bam$dat$info[grep("^units", names(bam$dat$info))]))
+              units = c(list(model = "BAM", status = "assessment output"), bam$dat$info[grep("^units", names(bam$dat$info))]))
   res$B <- stanza_biomass(bam)
   res$M <- stanza_m(bam)
   stanzas <- colnames(res$B)

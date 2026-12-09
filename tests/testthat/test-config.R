@@ -6,9 +6,9 @@ test_that("config matches the rdat files with no errors", {
   expect_equal(nrow(errors), 0, info = paste(errors$species_id, errors$message, collapse = "\n"))
 })
 
-test_that("the only warnings are indices without a selectivity", {
+test_that("the only warnings are indices without a selectivity, or provisional species", {
   warn <- problems[problems$severity == "warning", ]
-  expect_true(all(warn$check == "index_selectivity"), info = paste(warn$message, collapse = "\n"))
+  expect_true(all(warn$check %in% c("index_selectivity", "provisional")), info = paste(warn$message, collapse = "\n"))
 })
 
 test_that("every fleet has an EwE fleet", {

@@ -30,11 +30,11 @@ SEDAR 55 vermilion snapper) are not in the repo and stay on OneDrive under
 To add or replace an rdat, follow "Updating to a new assessment" in the main
 README, then update the table below.
 
-## Not in the pipeline
+## Provisional
 
 | File | Species | SEDAR | Model years | Ages | Status |
 |---|---|---|---|---|---|
-| `KMACK_SEDAR38_update.rep` | South Atlantic king mackerel | 38 update (2020) | 1900–2017 | 0–11+ | **Provisional; will be replaced.** See below |
+| `KMACK_SEDAR38_update.rep` | South Atlantic king mackerel | 38 update (2020) | 1900–2017 | 0–11+ | In the pipeline as `SS3_REP`. **Provisional; will be replaced.** See below |
 
 `GTLF_SEDAR89.rdat` has no `wgt.mt` column; weight in mt is taken as
 `wgt.klb` × 0.453592.
@@ -50,15 +50,17 @@ not kept in git.
 `KMACK_SEDAR38_update.rep` is not an rdat. It is the short report that Stock
 Synthesis 3.24 writes beside `Report.sso`, from the SEDAR 38 update base model.
 It has spawning biomass, recruitment, F by fleet and selectivity, but no
-at-age tables. `docs/kmack_rebuild_prototype.R` rebuilds numbers at age from
-it plus the assessment report's life history; the method, assumptions and
-checks are in `docs/kmack_sedar38_update.html`. Rebuilt SSB is 0.91–0.93 of
+at-age tables. The pipeline rebuilds numbers at age from it plus the
+assessment report's life history (`R/read_ss3_rep.R`, with parameters in
+`config/provisional/KMACK_SEDAR38_update.yml`). The original prototype is
+`docs/kmack_rebuild_prototype.R`, and the method, assumptions and checks are
+in `docs/kmack_sedar38_update.html`. Rebuilt SSB is 0.91–0.93 of
 the reported values, and fleet landings match poorly after 1990.
 
 Use it only for **provisional inputs to build out the EwE model**. It will be
 replaced when the full model output (`Report.sso`, or the files to rerun the
-model) is available. When it goes into the pipeline, its EwE stanzas are
-age 0 and 1+ (`ewe_stanza_ages = "0,1"`).
+model) is available. Its EwE stanzas are age 0 and 1+
+(`ewe_stanza_ages = "0,1"`).
 
 ## Notes
 

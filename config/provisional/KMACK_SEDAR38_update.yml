@@ -1,0 +1,41 @@
+# PROVISIONAL inputs for rebuilding South Atlantic king mackerel numbers at age
+# from the short Stock Synthesis report (data/bam_rdats/KMACK_SEDAR38_update.rep).
+# Used only until the full SEDAR 38 update model output is available.
+# See docs/kmack_sedar38_update.html for the method and how well it matches.
+#
+# Source: SEDAR 38 Update Stock Assessment Report, South Atlantic King
+# Mackerel (April 2020): Table 2.1 (M, maturity, fecundity), Table 4.2
+# (estimated growth, length-weight, maturity and fecundity parameters),
+# section 2.3 (discard mortality), section 3 (retention time blocks).
+
+ages: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]   # 11 is an 11+ plus group
+natural_mortality: [0.657, 0.247, 0.224, 0.208, 0.195, 0.186, 0.178, 0.172, 0.167, 0.163, 0.160, 0.157]
+
+growth:                      # von Bertalanffy, cm fork length (Table 4.2 estimates)
+  female: {L1: 21, Linf: 116.755, K: 0.314031, cv_young: 0.244399, cv_old: 0.079108}
+  male:   {L1: 21, Linf: 96.814,  K: 0.393502, cv_young: 0.261901, cv_old: 0.062713}
+growth_age_at_L1: 1          # ASSUMED (not stated); age 1 gives the most stable SSB match
+plus_group_age_offset: 2     # mean age of the plus group taken as 11 + 2 (crude)
+
+length_weight: {a: 7.31e-06, b: 3.00871}            # W (kg) = a * L (cm FL)^b
+maturity_length: {L50: 58.113, slope: -0.36886}     # female, logistic in length
+fecundity_length: {a: 6.08e-07, b: 3.0512}          # eggs = a * L^b
+
+sex_ratio_female: 0.5        # ASSUMED
+spawn_fraction: 0.5          # ASSUMED: spawning at mid-year (most stable SSB match)
+
+discard_mortality:           # section 2.3
+  HL: 0.2
+  GN: 1.0
+  Shrimp: 1.0
+  HB: 0.22
+  CP: 0.2
+  TOURN: 0.2
+
+# Knife-edge retention at the minimum size limit (cm FL). The report gives the
+# block years (1989, 1990, 1992, 1999) but not the limits; these are ASSUMED
+# from the management history: 12 in, 20 in, 24 in fork length.
+size_limits:
+  - {from: 1990, cm: 30.5}
+  - {from: 1992, cm: 50.8}
+  - {from: 1999, cm: 61.0}

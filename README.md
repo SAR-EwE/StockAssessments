@@ -20,9 +20,11 @@ Species currently processed: black sea bass, gag, greater amberjack, gray
 triggerfish, golden tilefish, red grouper, red porgy, red snapper, snowy
 grouper, vermilion snapper and Spanish mackerel (BAM), and mutton snapper (Stock Synthesis,
 cut from the Southeast US stock to the South Atlantic; see
-[Stock Synthesis assessments](#stock-synthesis-assessments)). Blueline tilefish and scamp rdats
-are in the repo but switched off. New files waiting to be configured, and the
-provisional king mackerel file, are listed in `data/bam_rdats/README.md`.
+[Stock Synthesis assessments](#stock-synthesis-assessments)). King mackerel is
+included **provisionally**, rebuilt from a short Stock Synthesis report (see
+[Provisional king mackerel](#provisional-king-mackerel)); its rows say so in
+`output/species.csv`. Blueline tilefish and scamp rdats are in the repo but
+switched off.
 
 ---
 
@@ -283,9 +285,34 @@ Ages the model never fills are dropped. Mutton snapper recruits settle at
 age 1, so its stanzas start at age 1, as for BAM assessments that start at
 age 1.
 
-The king mackerel SEDAR 38 update file (`data/bam_rdats/KMACK_SEDAR38_update.rep`)
-is only the short Stock Synthesis report and can't be read this way. See
-`docs/kmack_sedar38_update.html` for the provisional rebuild.
+### Provisional king mackerel
+
+The SEDAR 38 update file (`data/bam_rdats/KMACK_SEDAR38_update.rep`) is only
+the short report that Stock Synthesis 3.24 writes beside `Report.sso`. It has
+spawning biomass, recruitment, F by fleet and selectivity, but no at-age
+tables.
+
+King mackerel therefore uses `model = SS3_REP` (`R/read_ss3_rep.R`). Numbers
+at age are rebuilt from the report plus the life history in
+`config/provisional/KMACK_SEDAR38_update.yml`, taken from the assessment
+report, and then summarized like any other species. In `output/species.csv`
+its `status` is "provisional"; the validator also flags it.
+
+How good the rebuild is (`docs/kmack_sedar38_update.html` has the details):
+- **SSB:** rebuilt SSB is 0.91–0.93 of the reported value in every year, so
+  biomass and catch are probably about 8% low.
+- **Landings by fleet:** these match reported landings before 1990 but
+  scatter after the size limits begin.
+- **Assumptions:** the growth reference age (21 cm at age 1), mid-year
+  spawning and the size limits are assumptions, marked ASSUMED in the
+  parameter file.
+- **Age 0:** with growth of 21 cm at age 1, age-0 fish are very small. The
+  age-0 stanza's biomass is therefore tiny (about 130 mt), and its Lorenzen
+  M is very high.
+- **No indices:** the short report has no index observations.
+
+Replace this as soon as the full model output is available: put the run in
+`data/SS_output/` and switch the species to `model = SS3`.
 
 ---
 
@@ -314,6 +341,7 @@ renv.lock                    package versions used
 | `new_assessment.R` | `suggest_config()` / `write_suggested_config()` for new rdats |
 | `read_bam.R` | Read an rdat; model years; unit constants |
 | `read_ss3.R` | Read a Stock Synthesis `Report.sso` and process an SS3 species; SS3 config checks |
+| `read_ss3_rep.R` | Provisional: rebuild a species from a short SS report (`SS3_REP`) |
 | `region_shares.R` | Regional shares from a FOSS landings export; apply `region_shares.csv` |
 | `stanzas.R` | Age-to-stanza mapping, biomass and M by stanza |
 | `catch.R` | Landings and discards by fleet and stanza |
@@ -348,7 +376,7 @@ rdat (e.g. the scamp rdat says "SA Red Grouper").
 |---|---|
 | `species_id` | Short code; matches the file prefix, index names and EwE fleet |
 | `file` | Assessment file under `data/`, e.g. `bam_rdats/BSB_SEDAR76.rdat` or `SS_output/MUTSN_SEDAR79/BaseModel_SRFS/Report.sso` |
-| `model` | `BAM` or `SS3` |
+| `model` | `BAM`, `SS3`, or `SS3_REP` (short SS report; provisional rebuild, parameters in `config/provisional/`) |
 | `common_name` | Name used in outputs |
 | `include` | `TRUE` to process the species |
 | `ewe_stanza_ages` | Start age of each EwE stanza, e.g. `"0,1,4"`; `0` alone = single stanza |
@@ -410,7 +438,7 @@ The tests check that the shares match the FOSS file for the stated years.
 
 | File | Contents |
 |---|---|
-| `species.csv` | Species processed: file, SEDAR, years, stanzas, assessment units |
+| `species.csv` | Species processed: file, SEDAR, years, stanzas, model, `status` ("assessment output" or "provisional"), assessment units |
 | `stanza_timeseries.csv` | Year x stanza: biomass, F, M, Z, landings, discards |
 | `catch_by_fleet.csv` | Landings and discards by BAM fleet and stanza, with each fleet's EwE fleet |
 | `catch_by_ewe_fleet.csv` | Landings and discards summed by EwE fleet and stanza |

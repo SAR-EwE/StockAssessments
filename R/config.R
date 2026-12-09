@@ -8,7 +8,7 @@
 
 # Allowed values for coded columns
 CONFIG_CHOICES <- list(
-  model           = c("BAM", "SS3"),
+  model           = c("BAM", "SS3", "SS3_REP"),   # SS3_REP: short SS report, provisional rebuild
   gutted_to_whole = c("none", "by_age", "mean_ratio_gt1"),
   altM_target     = c("M.constant", "M.oldest_age"),
   lw_length_unit  = c("mm", "cm"),
@@ -160,6 +160,10 @@ validate_config <- function(cfg, lw_tolerance = 0.02) {
     }
     if (identical(sp$model, "SS3")) {
       validate_ss3_species(sp, cfg, function(severity, check, msg) add(id, severity, check, msg))
+      next
+    }
+    if (identical(sp$model, "SS3_REP")) {
+      validate_ss3rep_species(sp, cfg, function(severity, check, msg) add(id, severity, check, msg))
       next
     }
     dat <- dget(path)

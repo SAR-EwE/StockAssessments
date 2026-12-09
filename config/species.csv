@@ -13,3 +13,4 @@
 "SMACK","bam_rdats/SMACK_SEDAR78.rdat","BAM","Spanish mackerel",TRUE,"0,1","mat.female","none","M.constant","mm","kg","SEDAR 78; BAM includes age 0; stanzas age 0 and 1+"
 "SNWY","bam_rdats/SNWY_SEDAR36_update.rdat","BAM","Snowy grouper",TRUE,"0,1,5","mat.female","none","M.constant","mm","kg","No discard fleets"
 "VSN","bam_rdats/VSN_SEDAR55_FESupdate.rdat","BAM","Vermilion snapper",TRUE,"0,1,4","mat.female","none","M.constant","mm","g","FES update"
+"KMACK","bam_rdats/KMACK_SEDAR38_update.rep","SS3_REP","King mackerel",TRUE,"0,1",,"none","M.oldest_age","cm","kg","PROVISIONAL: rebuilt from the short SS report of the SEDAR 38 update (see config/provisional/ and docs/kmack_sedar38_update.html); replace with the full model output"

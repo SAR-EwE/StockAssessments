@@ -113,7 +113,7 @@ process_species_ss3 <- function(sp_cfg, cfg) {
   b_share <- region_share(shares, id, "biomass")
 
   res <- list(id = id, common_name = sp_cfg$common_name, file = sp_cfg$file, ages = ages,
-              units = list(model = "SS3", units.biomass = "metric tons", units.landings = "metric tons",
+              units = list(model = "SS3", status = "assessment output", units.biomass = "metric tons", units.landings = "metric tons",
                            region_share_biomass = b_share))
 
   # mid-year numbers and biomass at age

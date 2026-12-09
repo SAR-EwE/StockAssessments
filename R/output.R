@@ -84,6 +84,7 @@ write_species_xlsx <- function(res, path) {
   wb <- openxlsx::createWorkbook()
   add <- function(sheet, x, row_names = FALSE) {
     openxlsx::addWorksheet(wb, sheet)
+    if (is.null(x) || (is.data.frame(x) && nrow(x) == 0)) x <- data.frame(note = "No data for this species")
     if (row_names) x <- cbind(year = as.numeric(rownames(x)), as.data.frame(x))
     openxlsx::writeData(wb, sheet, x)
   }
