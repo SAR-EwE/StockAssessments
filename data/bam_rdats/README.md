@@ -29,6 +29,32 @@ SEDAR 55 vermilion snapper) are not in the repo and stay on OneDrive under
 To add or replace an rdat, follow "Updating to a new assessment" in the main
 README, then update the table below.
 
+## Added 2026-12-09, not yet in the pipeline
+
+| File | Species | SEDAR | Model years | Ages | Status |
+|---|---|---|---|---|---|
+| `GTLF_SEDAR89.rdat` | Tilefish (golden tilefish) | 89 | 1972–2022 | 1–20 | BAM; to replace `GTLF_SEDAR66` |
+| `SMACK_SEDAR78.rdat` | SA Spanish Mackerel | 78 | 1986–2020 | 0–10 | BAM; new species, needs EwE stanza ages |
+| `KMACK_SEDAR38_update.rep` | South Atlantic king mackerel | 38 update (2020) | 1900–2017 | 0–11+ | **Provisional; will be replaced.** See below |
+
+Mutton snapper (SEDAR 79) Stock Synthesis output is in `../SS_output/MUTSN_SEDAR79/`
+(base model `BaseModel_SRFS` and a sensitivity run). The pipeline needs a
+Stock Synthesis reader before it can use it. `covar.sso` files are not kept in git.
+
+### King mackerel: provisional
+
+`KMACK_SEDAR38_update.rep` is not an rdat. It is the short report that Stock
+Synthesis 3.24 writes beside `Report.sso`, from the SEDAR 38 update base model.
+It has spawning biomass, recruitment, F by fleet and selectivity, but no
+at-age tables. `docs/kmack_rebuild_prototype.R` rebuilds numbers at age from
+it plus the assessment report's life history; the method, assumptions and
+checks are in `docs/kmack_sedar38_update.html`. Rebuilt SSB is 0.91–0.93 of
+the reported values, and fleet landings match poorly after 1990.
+
+Use it only for **provisional inputs to build out the EwE model**. It will be
+replaced when the full model output (`Report.sso`, or the files to rerun the
+model) is available.
+
 ## Notes
 
 - **Scamp:** the species name stored in `SCMP_SEDAR68.rdat` is

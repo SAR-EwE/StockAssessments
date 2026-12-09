@@ -10,6 +10,9 @@ renv/library/
 renv/staging/
 renv/local/
 
+# Stock Synthesis covariance output (58-69 MB each; not used by the pipeline)
+covar.sso
+
 # Office lock/temp files
 ~$*
 *.tmp

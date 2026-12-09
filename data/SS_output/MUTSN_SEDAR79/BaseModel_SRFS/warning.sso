@@ -1,0 +1,8 @@
+Warning 1 : bias adjustment ramp extends into forecast; biasadj set to 0.0 internally for forecast years
+Warning 2 : Fleet:_5min bound on parameter for size at peak is 5; should be >= midsize bin 2 (14)
+Warning 3 : Fleet:_5min bound on parameter for size at peak is 5; which is < min databin (8), so illogical.
+Warning 4 Adjustment: Fleet: 1  agecomp has N obs with partition==2 (retained); changed to partition=0 because retention not defined; N= 219
+Warning 5 Adjustment: Fleet: 11  agecomp has N obs with partition==2 (retained); changed to partition=0 because retention not defined; N= 70
+Warning 6 Adjustment: Adjusted selparm out of base parm bounds. Phase: 1; Inter: 1; fleet: 3; base_parm#: 19; y: 2018; min: 10; max: 50; base: 34.4777 timevary_val: 69.556  Retain_L_infl_REC_E(3)
+Warning 7 : Reminder: Number of lamdas !=0.0 and !=1.0:  1
+ 7 warnings 

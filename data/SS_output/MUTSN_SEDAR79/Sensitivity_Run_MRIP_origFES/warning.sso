@@ -1,0 +1,9 @@
+Warning 1 : bias adjustment ramp extends into forecast; biasadj set to 0.0 internally for forecast years
+Warning 2 : Fleet:_5min bound on parameter for size at peak is 5; should be >= midsize bin 2 (14)
+Warning 3 : Fleet:_5min bound on parameter for size at peak is 5; which is < min databin (8), so illogical.
+Warning 4 Adjustment: Fleet: 1  agecomp has N obs with partition==2 (retained); changed to partition=0 because retention not defined; N= 219
+Warning 5 Adjustment: Fleet: 11  agecomp has N obs with partition==2 (retained); changed to partition=0 because retention not defined; N= 70
+Warning 6 : poor convergence in F0.1 search target= 0.29576  actual= 0.297573
+Warning 7 : Final gradient: 0.0165428 is larger than final_conv: 0.0001
+Warning 8 : Reminder: Number of lamdas !=0.0 and !=1.0:  1
+ 8 warnings 
