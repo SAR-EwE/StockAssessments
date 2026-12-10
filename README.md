@@ -505,15 +505,20 @@ rules (see Methods). Every included species needs a row.
     instead.
   - GE (gross efficiency, P/Q) is the product of three rules in
     `settings.yml`, kept inside the 0.05–0.3 range usual for fish:
-    1. **Growth:** base GE from the assessment's von Bertalanffy K: 0.15 if
-       K ≥ 0.30, 0.125 if K ≥ 0.15, otherwise 0.10. Fast growers put more
-       of their food into growth.
+    1. **Growth:** base GE rises linearly with the assessment's von
+       Bertalanffy K, from 0.10 at K = 0.075 to 0.15 at K = 0.375, and is
+       held at 0.10 or 0.15 outside that range. Fast growers put more of
+       their food into growth. A line avoids jumps at class boundaries.
     2. **Lifestyle** (`consumption.csv`): × 0.5 for pelagic, continuously
        swimming mackerels and × 0.75 for active, reef-associated amberjack.
        Their higher metabolism leaves less food for growth.
     3. **Longevity:** × 0.8 when the leading stanza's M is below 0.20. Low M
        marks long-lived species, whose old fish spend most of their food on
        maintenance.
+  - In full: Q/B = Z / (GE_K × m_life × m_long), with GE_K the growth GE,
+    m_life the lifestyle multiplier and m_long the longevity multiplier.
+  - **Sensitivity:** `QB_low` and `QB_high` are Q/B with GE × 1.25 and
+    GE × 0.75 (`ge_range` in `settings.yml`).
   - `Winf_kg` is the largest weight at age among mature ages (as in
     `multistanza_params.csv`), not von Bertalanffy W∞. It is for
     reference only.

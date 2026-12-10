@@ -6,11 +6,12 @@
 # GE (gross efficiency, P/Q) comes from three life-history rules set in
 # config/settings.yml (consumption:) and each species' lifestyle in
 # config/consumption.csv:
-#   1. growth:    base GE from the assessment's von Bertalanffy K
+#   1. growth:    base GE rising linearly with the assessment's von Bertalanffy K
 #   2. lifestyle: multiplier for active swimmers (pelagic, benthopelagic)
 #   3. longevity: multiplier when the leading stanza's M is low (long-lived)
 # In multi-stanza groups EwE takes Q/B for the leading stanza only and
 # derives the younger stanzas from growth, so only that stanza is reported.
+# QB_low and QB_high bracket Q/B for GE x (1 + ge_range) and GE x (1 - ge_range).
 
 read_consumption_config <- function(path = "config/consumption.csv") {
   x <- read_csv_config(path)
@@ -18,13 +19,15 @@ read_consumption_config <- function(path = "config/consumption.csv") {
   x
 }
 
+#' Base GE from growth: linear in von Bertalanffy K between (k_low, ge_low)
+#' and (k_high, ge_high), held at the end values outside that range.
+ge_growth_linear <- function(K, g) {
+  stats::approx(c(g$k_low, g$k_high), c(g$ge_low, g$ge_high), xout = K, rule = 2)$y
+}
+
 #' GE for one species from the rules. Returns the parts and the product.
 ge_from_rules <- function(K, M, lifestyle, rules) {
-  g <- rules$ge_by_growth
-  k_min <- vapply(g, function(r) r$k_min, numeric(1))
-  ge_k <- vapply(g, function(r) r$ge, numeric(1))
-  o <- order(k_min, decreasing = TRUE)
-  ge_growth <- ge_k[o][which(K >= k_min[o])[1]]
+  ge_growth <- ge_growth_linear(K, rules$ge_growth)
   m_life <- rules$lifestyle_multiplier[[lifestyle]]
   if (is.null(m_life)) stop("unknown lifestyle '", lifestyle, "'", call. = FALSE)
   long_lived <- !is.na(M) && M < rules$long_lived$m_max
@@ -39,6 +42,7 @@ consumption_estimates <- function(results, cfg) {
   rules <- cfg$settings$consumption
   by <- cfg$settings$base_year
   hw <- if (is.null(rules$z_window_half_width)) 2 else rules$z_window_half_width
+  rng <- if (is.null(rules$ge_range)) 0.25 else rules$ge_range
   rows <- lapply(results, function(r) {
     eco <- r$ecopath[r$ecopath$stanza != "total", ]
     lead <- colnames(r$B)[ncol(r$B)]
@@ -61,6 +65,9 @@ consumption_estimates <- function(results, cfg) {
       long_lived = ge$long_lived, longevity_multiplier = ge$longevity_multiplier,
       GE = ge$GE,
       QB = e$Z / ge$GE,
+      QB_low = e$Z / (ge$GE * (1 + rng)),
+      QB_high = e$Z / (ge$GE * (1 - rng)),
+      ge_range = rng,
       z_window = sprintf("%d-%d", by - hw, by + hw),
       PB_Z_window_mean = z_mean,
       QB_Z_window_mean = z_mean / ge$GE,

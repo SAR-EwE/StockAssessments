@@ -17,12 +17,16 @@ index_cv: weighted
 # leading stanza in the base year. GE (gross efficiency, P/Q) is set by three
 # life-history rules; each species' lifestyle is in config/consumption.csv.
 consumption:
-  # 1. Growth: base GE by the assessment's von Bertalanffy K (first row whose
-  #    k_min the species meets). Faster growers put more food into growth.
-  ge_by_growth:
-    - {k_min: 0.30, ge: 0.15}
-    - {k_min: 0.15, ge: 0.125}
-    - {k_min: 0.00, ge: 0.10}
+  # 1. Growth: base GE rises linearly with the assessment's von Bertalanffy K,
+  #    from ge_low at k_low to ge_high at k_high, and is held at those values
+  #    outside that range. Faster growers put more of their food into growth.
+  #    The line gives 0.10 at K = 0.075, 0.125 at K = 0.225 and 0.15 at
+  #    K = 0.375: the middles of slow, moderate and fast growth classes.
+  ge_growth:
+    k_low: 0.075
+    ge_low: 0.10
+    k_high: 0.375
+    ge_high: 0.15
   # 2. Lifestyle: active swimmers spend more of their food on metabolism.
   lifestyle_multiplier:
     pelagic: 0.5          # continuous open-water swimmers (mackerels)
@@ -35,3 +39,6 @@ consumption:
     multiplier: 0.8
   # Years either side of base_year for the averaged-Z alternative
   z_window_half_width: 2
+  # Sensitivity range: GE multiplied by (1 - ge_range) and (1 + ge_range);
+  # gives QB_high and QB_low
+  ge_range: 0.25

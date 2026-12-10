@@ -4,11 +4,24 @@
 cfg <- load_config(repo_root)
 rules <- cfg$settings$consumption
 
-test_that("GE rules pick the growth class and apply the multipliers", {
-  expect_equal(ge_from_rules(0.60, 0.40, "pelagic", rules)$GE, 0.15 * 0.5)
-  expect_equal(ge_from_rules(0.30, 0.40, "demersal", rules)$GE, 0.15)
-  expect_equal(ge_from_rules(0.20, 0.15, "demersal", rules)$GE, 0.125 * 0.8)
-  expect_equal(ge_from_rules(0.09, 0.14, "benthopelagic", rules)$GE, 0.10 * 0.75 * 0.8)
+test_that("growth GE is linear in K and held outside its range", {
+  g <- rules$ge_growth
+  expect_equal(ge_growth_linear(g$k_low, g), g$ge_low)
+  expect_equal(ge_growth_linear(g$k_high, g), g$ge_high)
+  expect_equal(ge_growth_linear((g$k_low + g$k_high) / 2, g), (g$ge_low + g$ge_high) / 2)
+  expect_equal(ge_growth_linear(0.01, g), g$ge_low)
+  expect_equal(ge_growth_linear(0.90, g), g$ge_high)
+  # no step at the old class boundaries
+  expect_lt(abs(ge_growth_linear(0.301, g) - ge_growth_linear(0.299, g)), 1e-3)
+})
+
+test_that("GE rules apply the lifestyle and longevity multipliers", {
+  g <- ge_growth_linear(0.60, rules$ge_growth)
+  expect_equal(ge_from_rules(0.60, 0.40, "pelagic", rules)$GE, g * 0.5)
+  expect_equal(ge_from_rules(0.60, 0.40, "demersal", rules)$GE, g)
+  g2 <- ge_growth_linear(0.20, rules$ge_growth)
+  expect_equal(ge_from_rules(0.20, 0.15, "demersal", rules)$GE, g2 * 0.8)
+  expect_equal(ge_from_rules(0.20, 0.15, "benthopelagic", rules)$GE, g2 * 0.75 * 0.8)
   expect_error(ge_from_rules(0.2, 0.3, "nektonic", rules), "unknown lifestyle")
 })
 
@@ -32,6 +45,9 @@ test_that("Q/B is Z of the oldest stanza divided by GE", {
     expect_equal(ce$PB_Z[i], e$Z)
     expect_equal(ce$QB[i], e$Z / ce$GE[i])
     expect_equal(ce$consumption_t_km2_yr[i], e$biomass_t_km2 * ce$QB[i])
+    expect_equal(ce$QB_low[i], e$Z / (ce$GE[i] * (1 + rules$ge_range)))
+    expect_equal(ce$QB_high[i], e$Z / (ce$GE[i] * (1 - rules$ge_range)))
+    expect_true(ce$QB_low[i] < ce$QB[i] && ce$QB[i] < ce$QB_high[i])
   }
   expect_true(all(ce$GE > 0 & ce$GE < 0.3))
 })
