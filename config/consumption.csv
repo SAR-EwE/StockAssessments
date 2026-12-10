@@ -1,0 +1,16 @@
+species_id,lifestyle,notes
+BSB,demersal,Black sea bass; reef-associated
+BTLF,demersal,Blueline tilefish; burrow and bottom associated
+GAG,demersal,Gag; reef grouper
+GAJ,benthopelagic,Greater amberjack; active carangid that schools over reefs
+GTF,demersal,Gray triggerfish; reef-associated
+GTLF,demersal,Golden tilefish; burrow dweller on the outer shelf and slope
+MUTSN,demersal,Mutton snapper; reef and seagrass
+RGRP,demersal,Red grouper; reef grouper
+RPGY,demersal,Red porgy; reef and hard bottom
+RSN,demersal,Red snapper; reef-associated
+SCMP,demersal,Scamp; reef grouper
+SMACK,pelagic,Spanish mackerel; coastal pelagic scombrid
+SNWY,demersal,Snowy grouper; deep reef grouper
+VSN,demersal,Vermilion snapper; reef-associated
+KMACK,pelagic,King mackerel; coastal pelagic scombrid

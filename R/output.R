@@ -65,7 +65,8 @@ combine_results <- function(results, cfg) {
     multistanza_params = bind(function(r) add_id(r$multistanza, r$id)),
     stanza_lengths = bind(function(r) add_id(r$stanza_lengths, r$id)),
     alternative_M = bind(function(r) add_id(r$alt_m, r$id)),
-    checks = bind(function(r) add_id(r$checks, r$id))
+    checks = bind(function(r) add_id(r$checks, r$id)),
+    consumption_estimates = consumption_estimates(results, cfg)
   )
 }
 

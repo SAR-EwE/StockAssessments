@@ -108,6 +108,8 @@ or a text editor. Keep the column names unchanged, and save as CSV.
 | Which EwE fleet a BAM fleet's catch goes to | `config/fleets.csv` | `ewe_fleet` |
 | The selectivity summarized for an index | `config/indices.csv` | `selectivity` |
 | The South Atlantic share of a wider stock (e.g. mutton snapper) | `config/region_shares.csv` | `share` |
+| Gross efficiency (GE) rules for the consumption estimates | `config/settings.yml` | `consumption:` |
+| A species' lifestyle class for GE (pelagic, benthopelagic, demersal) | `config/consumption.csv` | `lifestyle` |
 
 The other config columns (file names, maturity column, gutted weight,
 length-weight units, fleet codes) describe the rdat files. Change them only
@@ -343,6 +345,7 @@ renv.lock                    package versions used
 | `read_ss3.R` | Read a Stock Synthesis `Report.sso` and process an SS3 species; SS3 config checks |
 | `read_ss3_rep.R` | Provisional: rebuild a species from a short SS report (`SS3_REP`) |
 | `region_shares.R` | Regional shares from a FOSS landings export; apply `region_shares.csv` |
+| `consumption.R` | Assessment-derived Q/B of the leading stanza (Z / GE) |
 | `stanzas.R` | Age-to-stanza mapping, biomass and M by stanza |
 | `catch.R` | Landings and discards by fleet and stanza |
 | `indices.R` | Index series, CVs and selectivity summaries |
@@ -430,6 +433,14 @@ To change the period, recompute with
 `foss_region_shares(file, years = 1995:2025)` and update `share` and `years`.
 The tests check that the shares match the FOSS file for the stated years.
 
+**`consumption.csv`:** each species' lifestyle class for the gross-efficiency
+rules (see Methods). Every included species needs a row.
+
+| Column | Meaning |
+|---|---|
+| `lifestyle` | `pelagic`, `benthopelagic` or `demersal`; must match a `lifestyle_multiplier` in `settings.yml` |
+| `notes` | Why |
+
 ---
 
 ## Outputs
@@ -449,6 +460,7 @@ The tests check that the shares match the FOSS file for the stated years.
 | `stanza_lengths.csv` | Length (mm) at the start of each stanza |
 | `alternative_M.csv` | Lorenzen-based M by stanza, unscaled and scaled to the assessment M |
 | `checks.csv` | Year-by-year reconciliation with the assessment totals |
+| `consumption_estimates.csv` | Assessment-derived Q/B of each species' leading (oldest) stanza: Z, the GE rules applied, Q/B, and the consumption it implies |
 | `xlsx/<species_id>.xlsx` | All of the above for one species, one sheet per table |
 
 ## Methods
@@ -486,6 +498,27 @@ The tests check that the shares match the FOSS file for the stated years.
     (mean F ≥ half of F at the oldest age) equals the assessment M.
   - Each stanza reports the survivorship-weighted mean, the M at its start
     age, and the M at its mid-age.
+- **Consumption (Q/B) of the leading stanza** (`consumption_estimates.csv`):
+  - Q/B = P/B / GE, with P/B = Z of the oldest stanza in `base_year`.
+    EwE takes Q/B for the leading stanza only and derives the younger
+    stanzas from growth. `QB_Z_window_mean` uses mean Z over `base_year` ± 2
+    instead.
+  - GE (gross efficiency, P/Q) is the product of three rules in
+    `settings.yml`, kept inside the 0.05–0.3 range usual for fish:
+    1. **Growth:** base GE from the assessment's von Bertalanffy K: 0.15 if
+       K ≥ 0.30, 0.125 if K ≥ 0.15, otherwise 0.10. Fast growers put more
+       of their food into growth.
+    2. **Lifestyle** (`consumption.csv`): × 0.5 for pelagic, continuously
+       swimming mackerels and × 0.75 for active, reef-associated amberjack.
+       Their higher metabolism leaves less food for growth.
+    3. **Longevity:** × 0.8 when the leading stanza's M is below 0.20. Low M
+       marks long-lived species, whose old fish spend most of their food on
+       maintenance.
+  - `Winf_kg` is the largest weight at age among mature ages (as in
+    `multistanza_params.csv`), not von Bertalanffy W∞. It is for
+    reference only.
+  - These are a consistent first set across species, not measured values.
+    Check them against diet and bioenergetics studies where they exist.
 
 ## Differences from the original OneDrive script
 

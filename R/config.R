@@ -110,12 +110,14 @@ load_config <- function(root = ".") {
     species  = read_species_config(file.path(cfg_dir, "species.csv")),
     fleets   = read_fleet_config(file.path(cfg_dir, "fleets.csv")),
     indices  = read_index_config(file.path(cfg_dir, "indices.csv")),
-    region_shares = read_region_shares(file.path(cfg_dir, "region_shares.csv"))
+    region_shares = read_region_shares(file.path(cfg_dir, "region_shares.csv")),
+    consumption = read_consumption_config(file.path(cfg_dir, "consumption.csv"))
   )
-  unknown <- setdiff(c(cfg$fleets$species_id, cfg$indices$species_id, cfg$region_shares$species_id),
+  unknown <- setdiff(c(cfg$fleets$species_id, cfg$indices$species_id, cfg$region_shares$species_id,
+                       cfg$consumption$species_id),
                      cfg$species$species_id)
   if (length(unknown) > 0) {
-    stop("fleets.csv/indices.csv/region_shares.csv reference unknown species_id: ", paste(unknown, collapse = ", "), call. = FALSE)
+    stop("fleets.csv/indices.csv/region_shares.csv/consumption.csv reference unknown species_id: ", paste(unknown, collapse = ", "), call. = FALSE)
   }
   cfg
 }
@@ -153,6 +155,14 @@ validate_config <- function(cfg, lw_tolerance = 0.02) {
   for (i in seq_len(nrow(cfg$species))) {
     sp <- cfg$species[i, ]
     id <- sp$species_id
+    if (sp$include) {
+      life <- cfg$consumption$lifestyle[cfg$consumption$species_id == id]
+      if (length(life) == 0 || is.na(life)) {
+        add(id, "error", "consumption", "no lifestyle in config/consumption.csv")
+      } else if (!life %in% names(cfg$settings$consumption$lifestyle_multiplier)) {
+        add(id, "error", "consumption", paste0("lifestyle '", life, "' has no multiplier in settings.yml"))
+      }
+    }
     path <- file.path(cfg$settings$data_dir, sp$file)
     if (!file.exists(path)) {
       add(id, "error", "file", paste("assessment file not found:", path))

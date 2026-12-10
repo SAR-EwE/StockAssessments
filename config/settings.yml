@@ -11,3 +11,27 @@ model_area_km2: 336192
 # Index CV column to report: "weighted" uses cv.U.<index> (the CV used in the
 # assessment fit); "unweighted" uses cv.unwgted.U.<index>, where present.
 index_cv: weighted
+
+# Consumption (Q/B) of each species' leading (oldest) stanza, written to
+# output/consumption_estimates.csv:  Q/B = P/B / GE, with P/B = Z of the
+# leading stanza in the base year. GE (gross efficiency, P/Q) is set by three
+# life-history rules; each species' lifestyle is in config/consumption.csv.
+consumption:
+  # 1. Growth: base GE by the assessment's von Bertalanffy K (first row whose
+  #    k_min the species meets). Faster growers put more food into growth.
+  ge_by_growth:
+    - {k_min: 0.30, ge: 0.15}
+    - {k_min: 0.15, ge: 0.125}
+    - {k_min: 0.00, ge: 0.10}
+  # 2. Lifestyle: active swimmers spend more of their food on metabolism.
+  lifestyle_multiplier:
+    pelagic: 0.5          # continuous open-water swimmers (mackerels)
+    benthopelagic: 0.75   # active, reef-associated (amberjack)
+    demersal: 1.0         # reef and bottom fishes (groupers, snappers, porgy, tilefish)
+  # 3. Longevity: long-lived species (leading-stanza M below m_max) carry many
+  #    old, slow-growing fish whose food goes mostly to maintenance.
+  long_lived:
+    m_max: 0.20
+    multiplier: 0.8
+  # Years either side of base_year for the averaged-Z alternative
+  z_window_half_width: 2
