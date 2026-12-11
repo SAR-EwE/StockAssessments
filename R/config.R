@@ -90,7 +90,22 @@ read_index_config <- function(path = "config/indices.csv") {
   ix <- read_csv_config(path)
   key <- paste(ix$species_id, ix$bam_index)
   if (anyDuplicated(key)) stop(path, ": duplicated species/index row(s)", call. = FALSE)
+  # Optional: the EwE stanza the index tracks (e.g. "age4"); blank uses the
+  # stanza with the most vulnerable biomass (see vulnerable_stanza())
+  if (is.null(ix$ewe_stanza)) ix$ewe_stanza <- NA_character_
+  ix$ewe_stanza <- as.character(ix$ewe_stanza)
   ix
+}
+
+#' EwE functional group of each species stanza: species_id, stanza, group_name.
+read_ewe_group_config <- function(path = "config/ewe_groups.csv") {
+  g <- read_csv_config(path)
+  required <- c("species_id", "stanza", "group_name")
+  miss <- setdiff(required, names(g))
+  if (length(miss)) stop(path, ": missing column(s) ", paste(miss, collapse = ", "), call. = FALSE)
+  key <- paste(g$species_id, g$stanza)
+  if (anyDuplicated(key)) stop(path, ": duplicated species/stanza row(s): ", paste(unique(key[duplicated(key)]), collapse = ", "), call. = FALSE)
+  g
 }
 
 read_settings <- function(path = "config/settings.yml") {
@@ -111,13 +126,14 @@ load_config <- function(root = ".") {
     fleets   = read_fleet_config(file.path(cfg_dir, "fleets.csv")),
     indices  = read_index_config(file.path(cfg_dir, "indices.csv")),
     region_shares = read_region_shares(file.path(cfg_dir, "region_shares.csv")),
-    consumption = read_consumption_config(file.path(cfg_dir, "consumption.csv"))
+    consumption = read_consumption_config(file.path(cfg_dir, "consumption.csv")),
+    ewe_groups = read_ewe_group_config(file.path(cfg_dir, "ewe_groups.csv"))
   )
   unknown <- setdiff(c(cfg$fleets$species_id, cfg$indices$species_id, cfg$region_shares$species_id,
-                       cfg$consumption$species_id),
+                       cfg$consumption$species_id, cfg$ewe_groups$species_id),
                      cfg$species$species_id)
   if (length(unknown) > 0) {
-    stop("fleets.csv/indices.csv/region_shares.csv/consumption.csv reference unknown species_id: ", paste(unknown, collapse = ", "), call. = FALSE)
+    stop("fleets.csv/indices.csv/region_shares.csv/consumption.csv/ewe_groups.csv reference unknown species_id: ", paste(unknown, collapse = ", "), call. = FALSE)
   }
   cfg
 }
@@ -161,6 +177,22 @@ validate_config <- function(cfg, lw_tolerance = 0.02) {
         add(id, "error", "consumption", "no lifestyle in config/consumption.csv")
       } else if (!life %in% names(cfg$settings$consumption$lifestyle_multiplier)) {
         add(id, "error", "consumption", paste0("lifestyle '", life, "' has no multiplier in settings.yml"))
+      }
+      # every stanza needs an EwE group; index stanza overrides must be stanzas
+      stz <- paste0("age", sp$stanza_ages[[1]])
+      grp <- cfg$ewe_groups[cfg$ewe_groups$species_id == id, ]
+      no_grp <- setdiff(stz, grp$stanza[!is.na(grp$group_name)])
+      if (length(no_grp)) {
+        add(id, "error", "ewe_groups", paste("no group_name in config/ewe_groups.csv for stanza(s)", paste(no_grp, collapse = ", ")))
+      }
+      bad_grp <- setdiff(grp$stanza, stz)
+      if (length(bad_grp)) {
+        add(id, "error", "ewe_groups", paste("config/ewe_groups.csv stanza(s) not in ewe_stanza_ages:", paste(bad_grp, collapse = ", ")))
+      }
+      ov <- cfg$indices$ewe_stanza[cfg$indices$species_id == id]
+      bad_ov <- setdiff(ov[!is.na(ov)], stz)
+      if (length(bad_ov)) {
+        add(id, "error", "indices", paste("ewe_stanza not in ewe_stanza_ages:", paste(bad_ov, collapse = ", ")))
       }
     }
     path <- file.path(cfg$settings$data_dir, sp$file)

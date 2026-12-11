@@ -110,6 +110,9 @@ or a text editor. Keep the column names unchanged, and save as CSV.
 | The South Atlantic share of a wider stock (e.g. mutton snapper) | `config/region_shares.csv` | `share` |
 | Gross efficiency (GE) rules for the consumption estimates | `config/settings.yml` | `consumption:` |
 | A species' lifestyle class for GE (pelagic, benthopelagic, demersal) | `config/consumption.csv` | `lifestyle` |
+| The EwE group (pool code) of each species stanza | `config/ewe_groups.csv` | `group_name` |
+| The stanza an index is fitted to in Ecosim | `config/indices.csv` | `ewe_stanza` (blank = the stanza with most of the index's vulnerable biomass) |
+| Years, missing value and groups file of the Ecosim time series | `config/settings.yml` | `ecosim_timeseries:` |
 
 The other config columns (file names, maturity column, gutted weight,
 length-weight units, fleet codes) describe the rdat files. Change them only
@@ -346,6 +349,7 @@ renv.lock                    package versions used
 | `read_ss3_rep.R` | Provisional: rebuild a species from a short SS report (`SS3_REP`) |
 | `region_shares.R` | Regional shares from a FOSS landings export; apply `region_shares.csv` |
 | `consumption.R` | Assessment-derived Q/B of the leading stanza (Z / GE) |
+| `ecosim_timeseries.R` | Ecosim time series in the EwE CSV layout |
 | `stanzas.R` | Age-to-stanza mapping, biomass and M by stanza |
 | `catch.R` | Landings and discards by fleet and stanza |
 | `indices.R` | Index series, CVs and selectivity summaries |
@@ -406,6 +410,7 @@ rdat (e.g. the scamp rdat says "SA Red Grouper").
 |---|---|
 | `bam_index` | Index code in `t.series` (`U.<code>.ob`); for SS3, the fleet name in `cpue` |
 | `selectivity` | `sel.age` element summarized for the index (blank = none); for SS3, a fleet name |
+| `ewe_stanza` | Stanza the index is fitted to in Ecosim, e.g. `age4`. Blank = the stanza holding most of the index's vulnerable biomass (`vb_stanza` in `index_summary.csv`). Needed for an index with no selectivity, or one whose selectivity says nothing about age (mutton snapper `FIM_YOY` is 1 at every age) |
 
 **`region_shares.csv`:** shares that cut a stock assessed over a wider area
 (e.g. the whole Southeast US) to the South Atlantic. Biomass is multiplied by
@@ -441,6 +446,18 @@ rules (see Methods). Every included species needs a row.
 | `lifestyle` | `pelagic`, `benthopelagic` or `demersal`; must match a `lifestyle_multiplier` in `settings.yml` |
 | `notes` | Why |
 
+**`ewe_groups.csv`:** the EwE functional group of each species stanza, for
+the Ecosim time series. Every stanza in `ewe_stanza_ages` of an included
+species needs a row. The pool code is looked up by `group_name` in the EwE
+model's group list, `data/SAR EwE model groups.csv` (columns `num` and
+`Group name`; set by `ecosim_timeseries: groups_file`). If the model's groups
+are renumbered, update that file; the names here stay the same.
+
+| Column | Meaning |
+|---|---|
+| `stanza` | Stanza label, `age` + start age, e.g. `age4` |
+| `group_name` | Group name exactly as in the groups file, e.g. `Black Seabass 4+` |
+
 ---
 
 ## Outputs
@@ -455,13 +472,15 @@ rules (see Methods). Every included species needs a row.
 | `catch_by_ewe_fleet.csv` | Landings and discards summed by EwE fleet and stanza |
 | `ecopath_inputs.csv` | Base-year values by stanza and in total, with t/km² and biomass accumulation (`BA_1yr`, `BA_3yr`) |
 | `indices.csv`, `indices_wide.csv` | Index observations (long, and year x index) |
-| `index_summary.csv` | Mean CV and selectivity summary (A50, A95, Amax) for each index |
+| `index_summary.csv` | Mean CV, selectivity summary (A50, A95, Amax) and the stanza holding most of the vulnerable biomass (`vb_stanza`, `vb_share`) for each index |
 | `multistanza_params.csv` | vbK, Wmat, Winf, Wmat/Winf, proportion mature by stanza |
 | `stanza_lengths.csv` | Length (mm) at the start of each stanza |
 | `alternative_M.csv` | Lorenzen-based M by stanza, unscaled and scaled to the assessment M |
 | `checks.csv` | Year-by-year reconciliation with the assessment totals |
 | `consumption_estimates.csv` | Assessment-derived Q/B of each species' leading (oldest) stanza: Z, the GE rules applied, Q/B, and the consumption it implies |
-| `xlsx/<species_id>.xlsx` | All of the above for one species, one sheet per table |
+| `ecosim_timeseries.csv` | Ecosim time series to import into EwE: header rows Title, Weight, Pool code, Pool code 2 and Type, then one row per year (see Methods) |
+| `ecosim_timeseries_key.csv` | One row per Ecosim series: title, weight, pool code, type, species, stanza, group, source, and how an index's stanza was chosen |
+| `xlsx/<species_id>.xlsx` | All of the above for one species, one sheet per table (not the Ecosim time series) |
 
 ## Methods
 
@@ -524,6 +543,33 @@ rules (see Methods). Every included species needs a row.
     reference only.
   - These are a consistent first set across species, not measured values.
     Check them against diet and bioenergetics studies where they exist.
+- **Ecosim time series** (`ecosim_timeseries.csv`), from `stanza_timeseries`
+  and the indices, for `first_year` to `last_year` in `settings.yml`
+  (default 1995 to the latest year with data):
+  - **Indices:** `BiomassRel`, weight 1 / mean CV. Each goes to the pool of
+    the stanza holding most of its vulnerable biomass: selectivity at age ×
+    mid-year biomass at age, with biomass averaged over the years the index
+    was observed. `ewe_stanza` in `indices.csv` overrides this.
+  - **Stanza biomass** (t/km²): `BiomassAbs` for the leading (oldest)
+    stanza, `BiomassRel` for the younger ones. Weight = the mean weight of
+    the species' indices in the file (1 if it has none).
+  - **Catch** (landings + dead discards, t/km²): `Catches` for the leading
+    stanza, `CatchesRel` for the younger ones; weight 1.
+  - **F:** `FishingMortality` for every stanza; weight 1. After the
+    assessment's last year (or any missing year), F carries its last value
+    forward to `last_year`, so Ecosim has F to drive every year.
+  - Age-0 stanzas get no biomass, catch or F series, but an age-0 index
+    still goes to the age-0 group. A single-stanza species (gray
+    triggerfish) is its own leading stanza.
+  - Series names are `<species>_<stanza>_<B|C|F>_S<SEDAR>` (no stanza when
+    only one stanza remains: gray triggerfish and the mackerels), and the
+    index name for indices.
+  - Missing years of index, biomass and catch series are left blank. A
+    series with no data in the years is left out (e.g. the MARMAP blackfish
+    trap index `BSB_Mbft`, 1981–1987, and `VSN_FST`); the pipeline lists
+    them when it runs.
+  - Effort series and non-assessed groups are not included. Add them in
+    EwE or append columns to the file.
 
 ## Differences from the original OneDrive script
 

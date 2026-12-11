@@ -1,0 +1,51 @@
+num,Group name
+1,Sharks
+2,Pelagic Piscivores
+3,King Mackerel 0
+4,King Mackerel 1+
+5,Spanish Mackerel 0
+6,Spanish Mackerel 1+
+7,Greater Amberjack 0
+8,Greater Amberjack 1-2
+9,Greater Amberjack 3+
+10,Gag 0
+11,Gag 1-4
+12,Gag 5+
+13,Red Grouper 0
+14,Red Grouper 1-3
+15,Red Grouper 4+
+16,Snowy Grouper 0
+17,Snowy Grouper 1-4
+18,Snowy Grouper 5+
+19,Black Seabass 0
+20,Black Seabass 1-3
+21,Black Seabass 4+
+22,Golden Tilefish 0
+23,Golden Tilefish 1-3
+24,Golden Tilefish 4+
+25,Red Snapper Age 0
+26,Red Snapper Age 1-3
+27,Red Snapper Age 4+
+28,Vermilion Snapper 0
+29,Vermilion Snapper 1-3
+30,Vermilion Snapper 4+
+31,Mutton Snapper 0
+32,Mutton Snapper 1-3
+33,Mutton Snapper 4+
+34,Red Porgy 0
+35,Red Porgy 1-2
+36,Red Porgy 3+
+37,Gray Triggerfish
+38,Other Groupers
+39,Other Snappers
+40,Grunts
+41,Demersal Fish
+42,Forage Fish
+43,Cephalopods
+44,Brown Shrimp
+45,White Shrimp
+46,Other Shrimp
+47,Benthic Invertebrates
+48,Zooplankton
+49,Phytoplankton
+50,Detritus

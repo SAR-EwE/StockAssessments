@@ -42,3 +42,24 @@ consumption:
   # Sensitivity range: GE multiplied by (1 - ge_range) and (1 + ge_range);
   # gives QB_high and QB_low
   ge_range: 0.25
+
+# Ecosim time series, written to output/ecosim_timeseries.csv in the EwE
+# time-series CSV layout: header rows Title, Weight, Pool code, Pool code 2
+# and Type, then one row per year. Each species stanza's EwE group is set in
+# config/ewe_groups.csv; pool codes come from groups_file.
+#   Indices            BiomassRel        weight 1 / mean CV; pool = the stanza in
+#                                        indices.csv ewe_stanza, or else the stanza
+#                                        holding most of the index's vulnerable biomass
+#   Stanza biomass     BiomassAbs (leading stanza), BiomassRel (younger stanzas);
+#                      t/km2; weight = mean of the species' index weights (1 if none)
+#   Catch              Catches (leading), CatchesRel (younger); landings + dead
+#                      discards, t/km2; weight 1
+#   F                  FishingMortality, all stanzas; weight 1
+# Missing years are left blank, except that F carries its last value forward
+# to last_year. A series with no data in the years is left out.
+# Age-0 stanzas get no biomass, catch or F series (an age-0 index still does);
+# a species with a single stanza is its own leading stanza.
+ecosim_timeseries:
+  groups_file: SAR EwE model groups.csv   # in data_dir; columns num, Group name
+  first_year: 1995
+  last_year: ~          # blank (~): the latest year with any data

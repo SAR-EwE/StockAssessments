@@ -124,6 +124,7 @@ suggest_config <- function(file, species_id, common_name = NA, sedar = NA, root 
     selectivity = vapply(idx, guess_sel, character(1), USE.NAMES = FALSE),
     description = old_ix$description[match(idx, old_ix$bam_index)],
     notes = old_ix$notes[match(idx, old_ix$bam_index)],
+    ewe_stanza = old_ix$ewe_stanza[match(idx, old_ix$bam_index)],
     stringsAsFactors = FALSE
   )
 

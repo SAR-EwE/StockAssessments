@@ -6,6 +6,8 @@
 # Reads config/ and the assessment files under data/ (BAM rdats and Stock
 # Synthesis Report.sso), and writes:
 #   output/*.csv              combined tidy tables for all species
+#   output/ecosim_timeseries.csv  Ecosim time series in the EwE CSV layout
+#                             (described series by series in ecosim_timeseries_key.csv)
 #   output/xlsx/<id>.xlsx     one workbook per species
 
 for (f in list.files("R", pattern = "\\.R$", full.names = TRUE)) source(f)
@@ -38,7 +40,10 @@ for (r in results) {
 
 out_dir <- "output"
 tables <- combine_results(results, cfg)
+ecosim_ts <- ecosim_timeseries(tables, cfg)
+tables$ecosim_timeseries_key <- ecosim_ts$key
 write_tables(tables, out_dir)
+write_ecosim_timeseries(ecosim_ts, file.path(out_dir, "ecosim_timeseries.csv"))
 dir.create(file.path(out_dir, "xlsx"), showWarnings = FALSE)
 for (r in results) write_species_xlsx(r, file.path(out_dir, "xlsx", paste0(r$id, ".xlsx")))
 

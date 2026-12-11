@@ -154,7 +154,8 @@ process_species_ss3 <- function(sp_cfg, cfg) {
     s <- if (is.null(sel)) data.frame(Asel50 = NA, Asel95 = NA, Aselmax = NA, sel50 = NA, sel95 = NA, selmax = NA)
          else selectivity_summary(sel)
     cbind(data.frame(index = paste0(id, "_", i), selectivity = ix$selectivity[j],
-                     cv = mean(cp[[se_col]][cp$Fleet_name == i]), stringsAsFactors = FALSE), s)
+                     cv = mean(cp[[se_col]][cp$Fleet_name == i]), stringsAsFactors = FALSE), s,
+          vulnerable_stanza(sel, baa, stanza, cp$Yr[cp$Fleet_name == i]))
   }))
 
   # life history from the model's end-year growth table
