@@ -22,8 +22,8 @@ test_that("vulnerable_stanza picks the stanza with the most selected biomass", {
   expect_error(vulnerable_stanza(c(1, 1), baa, stanza, 2000), "ages")
 })
 
-test_that("ecosim_stanzas drops age 0 unless it is the only stanza", {
-  expect_equal(ecosim_stanzas(c("age4", "age0", "age1")), c("age1", "age4"))
+test_that("ecosim_stanzas orders the stanzas youngest to oldest", {
+  expect_equal(ecosim_stanzas(c("age4", "age0", "age1", "age4")), c("age0", "age1", "age4"))
   expect_equal(ecosim_stanzas("age0"), "age0")
   expect_equal(ecosim_stanzas(c("age10", "age5", "age1")), c("age1", "age5", "age10"))
 })
@@ -73,12 +73,16 @@ test_that("types and pool codes follow the stanza layout", {
   expect_equal(unname(pl["GAG_age5_B_S71"]), pool("Gag 5+"))
   expect_equal(unname(pl["GAG_age1_F_S71"]), pool("Gag 1-4"))
   expect_equal(unname(pl["GTF_B_S82"]), pool("Gray Triggerfish"))
-  expect_equal(unname(pl["SMACK_B_S78"]), pool("Spanish Mackerel 1+"))
-  # no age-0 biomass, catch or F series; age-0 indices are kept
-  expect_false(any(k$stanza == "age0" & k$source != "index" & k$species_id != "GTF"))
+  expect_equal(unname(pl["SMACK_age1_B_S78"]), pool("Spanish Mackerel 1+"))
+  # age-0 series only where the assessment has age-0 fish (SMACK, not GAG/MUTSN)
+  expect_equal(unname(pl["SMACK_age0_B_S78"]), pool("Spanish Mackerel 0"))
+  expect_equal(unname(type[c("SMACK_age0_B_S78", "SMACK_age0_C_S78", "SMACK_age0_F_S78")]),
+               c("BiomassRel", "CatchesRel", "FishingMortality"))
+  expect_false(any(k$stanza == "age0" & k$source != "index" & k$species_id %in% c("GAG", "MUTSN")))
+  expect_equal(unname(type["SMACK_age1_B_S78"]), "BiomassAbs")
   expect_equal(unname(pl["SMACK_YOY"]), pool("Spanish Mackerel 0"))
   expect_equal(unname(pl["MUTSN_FIM_YOY"]), pool("Mutton Snapper 0"))
-  # one BiomassAbs, F per kept stanza
+  # one BiomassAbs per species
   expect_equal(sum(k$type == "BiomassAbs"), length(ids))
 })
 

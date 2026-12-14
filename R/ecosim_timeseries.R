@@ -32,14 +32,20 @@ ecosim_pool_codes <- function(cfg) {
   g
 }
 
-#' Stanzas that get biomass, catch and F series: all but age 0, unless the
-#' species has a single stanza. Ordered youngest to oldest; the last is the
-#' leading stanza.
+#' Stanzas that get biomass, catch and F series: every stanza in the stanza
+#' time series, youngest to oldest; the last is the leading stanza. An age-0
+#' stanza is there only when the assessment has age-0 fish (black sea bass,
+#' Spanish and king mackerel); most assessments start at age 1.
 ecosim_stanzas <- function(stanzas) {
   stanzas <- unique(stanzas)
-  stanzas <- stanzas[order(as.numeric(sub("^age", "", stanzas)))]
-  if (length(stanzas) > 1) stanzas <- setdiff(stanzas, "age0")
-  stanzas
+  stanzas[order(as.numeric(sub("^age", "", stanzas)))]
+}
+
+#' First year of the Ecosim time series: ecosim_timeseries first_year in
+#' settings.yml, or base_year when that is blank.
+ecosim_first_year <- function(cfg) {
+  y <- cfg$settings$ecosim_timeseries$first_year
+  if (is.null(y)) cfg$settings$base_year else y
 }
 
 #' Carry the last non-missing value forward over later missing years
@@ -70,7 +76,7 @@ ecosim_timeseries <- function(tables, cfg) {
   ix <- tables$index_summary
   ids <- unique(st$species_id)
 
-  first <- if (is.null(tcfg$first_year)) s$base_year else tcfg$first_year
+  first <- ecosim_first_year(cfg)
   last <- if (is.null(tcfg$last_year)) max(c(st$year, obs$year)) else tcfg$last_year
   years <- seq(first, last)
 

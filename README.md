@@ -76,7 +76,7 @@ Rscript process_stock_assessments.R
 ```
 
 It prints `Processing <species>` for each species and ends with
-`Wrote 12 tables and 10 workbooks to output/`. Then check what it printed:
+`Wrote 15 tables and 13 workbooks to output/`. Then check what it printed:
 
 - **`[warning] ... no selectivity set for index ...`** is expected (the GAJ
   video index has none) and harmless.
@@ -113,6 +113,7 @@ or a text editor. Keep the column names unchanged, and save as CSV.
 | The EwE group (pool code) of each species stanza | `config/ewe_groups.csv` | `group_name` |
 | The stanza an index is fitted to in Ecosim | `config/indices.csv` | `ewe_stanza` (blank = the stanza with most of the index's vulnerable biomass) |
 | Years, missing value and groups file of the Ecosim time series | `config/settings.yml` | `ecosim_timeseries:` |
+| The EwE fleet a species' relative F drives (pool code in `ecosim_relative_F.csv`) | `config/species.csv` | `ewe_effort_fleet` |
 
 The other config columns (file names, maturity column, gutted weight,
 length-weight units, fleet codes) describe the rdat files. Change them only
@@ -350,6 +351,7 @@ renv.lock                    package versions used
 | `region_shares.R` | Regional shares from a FOSS landings export; apply `region_shares.csv` |
 | `consumption.R` | Assessment-derived Q/B of the leading stanza (Z / GE) |
 | `ecosim_timeseries.R` | Ecosim time series in the EwE CSV layout |
+| `relative_f.R` | One F series per species (catch / vulnerable biomass) and its relative F for Ecosim effort |
 | `stanzas.R` | Age-to-stanza mapping, biomass and M by stanza |
 | `catch.R` | Landings and discards by fleet and stanza |
 | `indices.R` | Index series, CVs and selectivity summaries |
@@ -391,6 +393,7 @@ rdat (e.g. the scamp rdat says "SA Red Grouper").
 | `gutted_to_whole` | `none`; `by_age` (whole/gutted ratio at each age); or `mean_ratio_gt1` (mean of ratios > 1; gag) |
 | `altM_target` | M the Lorenzen curve is scaled to: `M.constant` or `M.oldest_age` |
 | `lw_length_unit`, `lw_weight_unit` | Units of the `wgt.a`/`wgt.b` length-weight parameters (checked against `a.series$weight`) |
+| `ewe_effort_fleet` | EwE fleet number that the species' relative F drives: the pool code in `ecosim_relative_F.csv`. Blank until the species fleets are in the model |
 | `notes` | Free text |
 
 **`fleets.csv`:** one row per BAM fleet.
@@ -468,6 +471,7 @@ are renumbered, update that file; the names here stay the same.
 |---|---|
 | `species.csv` | Species processed: file, SEDAR, years, stanzas, model, `status` ("assessment output" or "provisional"), assessment units |
 | `stanza_timeseries.csv` | Year x stanza: biomass, F, M, Z, landings, discards |
+| `species_F.csv` | One F per species and year: dead catch, vulnerable biomass, `F` (catch / vulnerable biomass), the model's apical F, and both relative to the first Ecosim year (`F_rel`, `F_apical_rel`, `ref_year`) |
 | `catch_by_fleet.csv` | Landings and discards by BAM fleet and stanza, with each fleet's EwE fleet |
 | `catch_by_ewe_fleet.csv` | Landings and discards summed by EwE fleet and stanza |
 | `ecopath_inputs.csv` | Base-year values by stanza and in total, with t/km² and biomass accumulation (`BA_1yr`, `BA_3yr`) |
@@ -480,6 +484,7 @@ are renumbered, update that file; the names here stay the same.
 | `consumption_estimates.csv` | Assessment-derived Q/B of each species' leading (oldest) stanza: Z, the GE rules applied, Q/B, and the consumption it implies |
 | `ecosim_timeseries.csv` | Ecosim time series to import into EwE: header rows Title, Weight, Pool code, Pool code 2 and Type, then one row per year (see Methods) |
 | `ecosim_timeseries_key.csv` | One row per Ecosim series: title, weight, pool code, type, species, stanza, group, source, and how an index's stanza was chosen |
+| `ecosim_relative_F.csv` | Relative F (`F_rel`), one `FishingEffort` series per species (`<species>_Frel_S<SEDAR>`), 1 in the first year, in the EwE CSV layout; to drive species-specific fleet effort |
 | `xlsx/<species_id>.xlsx` | All of the above for one species, one sheet per table (not the Ecosim time series) |
 
 ## Methods
@@ -558,18 +563,45 @@ are renumbered, update that file; the names here stay the same.
   - **F:** `FishingMortality` for every stanza; weight 1. After the
     assessment's last year (or any missing year), F carries its last value
     forward to `last_year`, so Ecosim has F to drive every year.
-  - Age-0 stanzas get no biomass, catch or F series, but an age-0 index
-    still goes to the age-0 group. A single-stanza species (gray
-    triggerfish) is its own leading stanza.
-  - Series names are `<species>_<stanza>_<B|C|F>_S<SEDAR>` (no stanza when
-    only one stanza remains: gray triggerfish and the mackerels), and the
+  - Age-0 groups get biomass, catch and F series only where the assessment
+    has age-0 fish: black sea bass, Spanish mackerel and king mackerel. The
+    other assessments start at age 1 (mutton snapper's recruits enter at
+    age 1). Age-0 (YOY) indices go to the age-0 group: `SMACK_YOY` and
+    `MUTSN_FIM_YOY`. A single-stanza species (gray triggerfish, ages 1–8)
+    is its own leading stanza.
+  - Series names are `<species>_<stanza>_<B|C|F>_S<SEDAR>` (no stanza for
+    gray triggerfish, the only single-stanza species), and the
     index name for indices.
   - Missing years of index, biomass and catch series are left blank. A
     series with no data in the years is left out (e.g. the MARMAP blackfish
     trap index `BSB_Mbft`, 1981–1987, and `VSN_FST`); the pipeline lists
     them when it runs.
   - Effort series and non-assessed groups are not included. Add them in
-    EwE or append columns to the file.
+    EwE or append columns to the file (see `ecosim_relative_F.csv` below
+    for species effort).
+- **Species F and relative F** (`species_F.csv`, `ecosim_relative_F.csv`):
+  one fishing mortality series per species, to drive species-specific fleet
+  effort in Ecosim.
+  - `F` = total dead catch (landings + dead discards, all fleets and ages)
+    / vulnerable biomass. Vulnerable biomass is mid-year biomass at age ×
+    that year's combined selectivity: total F at age divided by its largest
+    value. Changes in fleet mix and selectivity over time therefore carry
+    through. It is in weight units, like Ecosim's F = C / B.
+  - `F_apical` is the largest F at age, the model's fully selected F (BAM
+    `F.full`; for Stock Synthesis, Z − M at age). It is kept for
+    comparison. The two track each other closely (r ≥ 0.96 since 1995),
+    except for mutton snapper (r ≈ 0.88). Its catch is cut to the South
+    Atlantic fleet by fleet, so `F` is a regional rate while `F_apical` is
+    stock-wide. The 2008 recreational catch spike makes `F_rel` 6.6 that
+    year against an apical 2.3.
+  - `F_rel` = `F` / `F` in the first Ecosim year (`first_year`, 1995), so
+    it is 1 in that year. `ecosim_relative_F.csv` holds `F_rel` from
+    `first_year` to `last_year` as `FishingEffort`, weight 1. The last value
+    is carried forward past the assessment's last year, as for F.
+  - Pool code = `ewe_effort_fleet` in `species.csv`. It is left blank (and
+    the pipeline says so) until the species fleets exist in the model. A
+    blank pool code will not import, so fill it in first, or copy the
+    columns into the main time series file.
 
 ## Differences from the original OneDrive script
 

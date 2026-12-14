@@ -57,8 +57,11 @@ consumption:
 #   F                  FishingMortality, all stanzas; weight 1
 # Missing years are left blank, except that F carries its last value forward
 # to last_year. A series with no data in the years is left out.
-# Age-0 stanzas get no biomass, catch or F series (an age-0 index still does);
-# a species with a single stanza is its own leading stanza.
+# Age-0 stanzas get series only when the assessment has age-0 fish (black sea
+# bass, Spanish and king mackerel); age-0 (YOY) indices go to the age-0 group.
+# A species with a single stanza is its own leading stanza.
+# first_year is also the year the relative F series (species_F.csv,
+# ecosim_relative_F.csv) are scaled to 1.
 ecosim_timeseries:
   groups_file: SAR EwE model groups.csv   # in data_dir; columns num, Group name
   first_year: 1995

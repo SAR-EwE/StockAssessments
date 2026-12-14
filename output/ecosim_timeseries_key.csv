@@ -37,6 +37,7 @@
 "VSN_HB",4.35011863959926,30,NA,"BiomassRel","VSN","age4","Vermilion Snapper 4+","index","vulnerable biomass",0.721380529824746
 "VSN_GR",6.35470826112074,30,NA,"BiomassRel","VSN","age4","Vermilion Snapper 4+","index","vulnerable biomass",0.636096627014735
 "VSN_CVID",2.98672566371681,30,NA,"BiomassRel","VSN","age4","Vermilion Snapper 4+","index","vulnerable biomass",0.643170889687932
+"BSB_age0_B_S76",3.81960908276698,19,NA,"BiomassRel","BSB","age0","Black Seabass 0","stanza biomass",NA,NA
 "BSB_age1_B_S76",3.81960908276698,20,NA,"BiomassRel","BSB","age1","Black Seabass 1-3","stanza biomass",NA,NA
 "GAG_age1_B_S71",3.48157915681166,11,NA,"BiomassRel","GAG","age1","Gag 1-4","stanza biomass",NA,NA
 "GAJ_age1_B_S59",5.52777672428075,8,NA,"BiomassRel","GAJ","age1","Greater Amberjack 1-2","stanza biomass",NA,NA
@@ -45,8 +46,10 @@
 "RGRP_age1_B_S53",8.32079608112384,14,NA,"BiomassRel","RGRP","age1","Red Grouper 1-3","stanza biomass",NA,NA
 "RPGY_age1_B_S60",5.27609883556642,35,NA,"BiomassRel","RPGY","age1","Red Porgy 1-2","stanza biomass",NA,NA
 "RSN_age1_B_S73",7.09050518945259,26,NA,"BiomassRel","RSN","age1","Red Snapper Age 1-3","stanza biomass",NA,NA
+"SMACK_age0_B_S78",2.91283317724417,5,NA,"BiomassRel","SMACK","age0","Spanish Mackerel 0","stanza biomass",NA,NA
 "SNWY_age1_B_S36",2.70997969146392,17,NA,"BiomassRel","SNWY","age1","Snowy Grouper 1-4","stanza biomass",NA,NA
 "VSN_age1_B_S55",4.36495125933812,29,NA,"BiomassRel","VSN","age1","Vermilion Snapper 1-3","stanza biomass",NA,NA
+"KMACK_age0_B_S38",1,3,NA,"BiomassRel","KMACK","age0","King Mackerel 0","stanza biomass",NA,NA
 "BSB_age4_B_S76",3.81960908276698,21,NA,"BiomassAbs","BSB","age4","Black Seabass 4+","stanza biomass",NA,NA
 "GAG_age5_B_S71",3.48157915681166,12,NA,"BiomassAbs","GAG","age5","Gag 5+","stanza biomass",NA,NA
 "GAJ_age3_B_S59",5.52777672428075,9,NA,"BiomassAbs","GAJ","age3","Greater Amberjack 3+","stanza biomass",NA,NA
@@ -56,10 +59,11 @@
 "RGRP_age4_B_S53",8.32079608112384,15,NA,"BiomassAbs","RGRP","age4","Red Grouper 4+","stanza biomass",NA,NA
 "RPGY_age3_B_S60",5.27609883556642,36,NA,"BiomassAbs","RPGY","age3","Red Porgy 3+","stanza biomass",NA,NA
 "RSN_age4_B_S73",7.09050518945259,27,NA,"BiomassAbs","RSN","age4","Red Snapper Age 4+","stanza biomass",NA,NA
-"SMACK_B_S78",2.91283317724417,6,NA,"BiomassAbs","SMACK","age1","Spanish Mackerel 1+","stanza biomass",NA,NA
+"SMACK_age1_B_S78",2.91283317724417,6,NA,"BiomassAbs","SMACK","age1","Spanish Mackerel 1+","stanza biomass",NA,NA
 "SNWY_age5_B_S36",2.70997969146392,18,NA,"BiomassAbs","SNWY","age5","Snowy Grouper 5+","stanza biomass",NA,NA
 "VSN_age4_B_S55",4.36495125933812,30,NA,"BiomassAbs","VSN","age4","Vermilion Snapper 4+","stanza biomass",NA,NA
-"KMACK_B_S38",1,4,NA,"BiomassAbs","KMACK","age1","King Mackerel 1+","stanza biomass",NA,NA
+"KMACK_age1_B_S38",1,4,NA,"BiomassAbs","KMACK","age1","King Mackerel 1+","stanza biomass",NA,NA
+"BSB_age0_F_S76",1,19,NA,"FishingMortality","BSB","age0","Black Seabass 0","stanza F",NA,NA
 "BSB_age1_F_S76",1,20,NA,"FishingMortality","BSB","age1","Black Seabass 1-3","stanza F",NA,NA
 "BSB_age4_F_S76",1,21,NA,"FishingMortality","BSB","age4","Black Seabass 4+","stanza F",NA,NA
 "GAG_age1_F_S71",1,11,NA,"FishingMortality","GAG","age1","Gag 1-4","stanza F",NA,NA
@@ -77,12 +81,15 @@
 "RPGY_age3_F_S60",1,36,NA,"FishingMortality","RPGY","age3","Red Porgy 3+","stanza F",NA,NA
 "RSN_age1_F_S73",1,26,NA,"FishingMortality","RSN","age1","Red Snapper Age 1-3","stanza F",NA,NA
 "RSN_age4_F_S73",1,27,NA,"FishingMortality","RSN","age4","Red Snapper Age 4+","stanza F",NA,NA
-"SMACK_F_S78",1,6,NA,"FishingMortality","SMACK","age1","Spanish Mackerel 1+","stanza F",NA,NA
+"SMACK_age0_F_S78",1,5,NA,"FishingMortality","SMACK","age0","Spanish Mackerel 0","stanza F",NA,NA
+"SMACK_age1_F_S78",1,6,NA,"FishingMortality","SMACK","age1","Spanish Mackerel 1+","stanza F",NA,NA
 "SNWY_age1_F_S36",1,17,NA,"FishingMortality","SNWY","age1","Snowy Grouper 1-4","stanza F",NA,NA
 "SNWY_age5_F_S36",1,18,NA,"FishingMortality","SNWY","age5","Snowy Grouper 5+","stanza F",NA,NA
 "VSN_age1_F_S55",1,29,NA,"FishingMortality","VSN","age1","Vermilion Snapper 1-3","stanza F",NA,NA
 "VSN_age4_F_S55",1,30,NA,"FishingMortality","VSN","age4","Vermilion Snapper 4+","stanza F",NA,NA
-"KMACK_F_S38",1,4,NA,"FishingMortality","KMACK","age1","King Mackerel 1+","stanza F",NA,NA
+"KMACK_age0_F_S38",1,3,NA,"FishingMortality","KMACK","age0","King Mackerel 0","stanza F",NA,NA
+"KMACK_age1_F_S38",1,4,NA,"FishingMortality","KMACK","age1","King Mackerel 1+","stanza F",NA,NA
+"BSB_age0_C_S76",1,19,NA,"CatchesRel","BSB","age0","Black Seabass 0","stanza landings + dead discards",NA,NA
 "BSB_age1_C_S76",1,20,NA,"CatchesRel","BSB","age1","Black Seabass 1-3","stanza landings + dead discards",NA,NA
 "BSB_age4_C_S76",1,21,NA,"Catches","BSB","age4","Black Seabass 4+","stanza landings + dead discards",NA,NA
 "GAG_age1_C_S71",1,11,NA,"CatchesRel","GAG","age1","Gag 1-4","stanza landings + dead discards",NA,NA
@@ -100,9 +107,11 @@
 "RPGY_age3_C_S60",1,36,NA,"Catches","RPGY","age3","Red Porgy 3+","stanza landings + dead discards",NA,NA
 "RSN_age1_C_S73",1,26,NA,"CatchesRel","RSN","age1","Red Snapper Age 1-3","stanza landings + dead discards",NA,NA
 "RSN_age4_C_S73",1,27,NA,"Catches","RSN","age4","Red Snapper Age 4+","stanza landings + dead discards",NA,NA
-"SMACK_C_S78",1,6,NA,"Catches","SMACK","age1","Spanish Mackerel 1+","stanza landings + dead discards",NA,NA
+"SMACK_age0_C_S78",1,5,NA,"CatchesRel","SMACK","age0","Spanish Mackerel 0","stanza landings + dead discards",NA,NA
+"SMACK_age1_C_S78",1,6,NA,"Catches","SMACK","age1","Spanish Mackerel 1+","stanza landings + dead discards",NA,NA
 "SNWY_age1_C_S36",1,17,NA,"CatchesRel","SNWY","age1","Snowy Grouper 1-4","stanza landings + dead discards",NA,NA
 "SNWY_age5_C_S36",1,18,NA,"Catches","SNWY","age5","Snowy Grouper 5+","stanza landings + dead discards",NA,NA
 "VSN_age1_C_S55",1,29,NA,"CatchesRel","VSN","age1","Vermilion Snapper 1-3","stanza landings + dead discards",NA,NA
 "VSN_age4_C_S55",1,30,NA,"Catches","VSN","age4","Vermilion Snapper 4+","stanza landings + dead discards",NA,NA
-"KMACK_C_S38",1,4,NA,"Catches","KMACK","age1","King Mackerel 1+","stanza landings + dead discards",NA,NA
+"KMACK_age0_C_S38",1,3,NA,"CatchesRel","KMACK","age0","King Mackerel 0","stanza landings + dead discards",NA,NA
+"KMACK_age1_C_S38",1,4,NA,"Catches","KMACK","age1","King Mackerel 1+","stanza landings + dead discards",NA,NA

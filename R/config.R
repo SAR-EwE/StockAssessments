@@ -64,6 +64,13 @@ read_species_config <- function(path = "config/species.csv") {
     check_choices(sp, col, path)
   }
   sp$stanza_ages <- parse_stanza_ages(sp$ewe_stanza_ages)
+  # optional: EwE fleet number that the species' relative F drives (pool code
+  # in ecosim_relative_F.csv)
+  if (is.null(sp$ewe_effort_fleet)) sp$ewe_effort_fleet <- NA_integer_
+  if (any(!is.na(sp$ewe_effort_fleet) & is.na(suppressWarnings(as.integer(sp$ewe_effort_fleet))))) {
+    stop(path, ": ewe_effort_fleet must be a whole number (EwE fleet number) or blank", call. = FALSE)
+  }
+  sp$ewe_effort_fleet <- as.integer(sp$ewe_effort_fleet)
   sp
 }
 

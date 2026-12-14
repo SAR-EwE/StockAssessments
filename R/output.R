@@ -56,6 +56,7 @@ combine_results <- function(results, cfg) {
   list(
     species = species_info,
     stanza_timeseries = bind(stanza_long),
+    species_F = relative_f(bind(function(r) add_id(r$species_F, r$id)), ecosim_first_year(cfg)),
     catch_by_fleet = bind(function(r) add_id(r$catch_fleet, r$id)),
     catch_by_ewe_fleet = bind(function(r) add_id(catch_by_ewe_fleet(r$catch_fleet), r$id)),
     ecopath_inputs = bind(function(r) r$ecopath),
@@ -99,6 +100,7 @@ write_species_xlsx <- function(res, path) {
   }
   add("Biomass mt", res$B, TRUE)
   add("F rates", res$F, TRUE)
+  add("species F", res$species_F)
   add("Z rates", res$Z, TRUE)
   add("M rates", res$M, TRUE)
   add("landings mt", res$landings, TRUE)

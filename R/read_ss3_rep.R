@@ -215,6 +215,7 @@ process_species_ss3rep <- function(sp_cfg, cfg) {
   len <- ifelse(age_grid >= amin, g$Linf + (g$L1 - g$Linf) * exp(-g$K * (age_grid - amin)), pmax(g$L1 * age_grid / amin, 1))
   w_kg <- par$length_weight$a * len^par$length_weight$b
   faa <- apply(rb$F_age, 1:2, mean); dimnames(faa) <- list(years, ages)
+  res$species_F <- species_f(baa * b_share, faa, total_dead_catch(res), years)
   m_target <- switch(sp_cfg$altM_target, M.oldest_age = utils::tail(rb$M, 1), M.constant = stats::median(rb$M))
   res$alt_m <- lorenzen_from_weights(age_grid, w_kg, m_target, faa, st)
 

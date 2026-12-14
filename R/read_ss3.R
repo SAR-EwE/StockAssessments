@@ -183,6 +183,7 @@ process_species_ss3 <- function(sp_cfg, cfg) {
   if (nc > 1 && anyNA(zaa[, nc])) zaa[is.na(zaa[, nc]), nc] <- zaa[is.na(zaa[, nc]), nc - 1]  # oldest age: borrow from the age before
   zaa[!is.finite(zaa)] <- 0
   faa <- pmax(zaa - maa, 0)
+  res$species_F <- species_f(baa * b_share, faa, total_dead_catch(res), years)
   m_target <- switch(sp_cfg$altM_target, M.oldest_age = utils::tail(eg$M, 1), M.constant = stats::median(eg$M))
   age_grid <- (0:(length(ages_all) * 12)) / 12
   res$alt_m <- lorenzen_from_weights(

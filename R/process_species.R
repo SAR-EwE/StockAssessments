@@ -29,6 +29,8 @@ process_species <- function(id, cfg) {
   # F = (landings + dead discards) / mid-year biomass; Z = F + M
   res$F <- (res$landings + res$discards) / res$B
   res$Z <- res$F + res$M
+  res$species_F <- species_f(bam_biomass_at_age(bam), year_rows(bam$dat$F.age, bam$years),
+                             total_dead_catch(res), bam$years)
 
   res$indices <- index_series(bam, cfg$indices)
   res$index_summary <- index_summary(bam, cfg$indices, cfg$settings$index_cv)
