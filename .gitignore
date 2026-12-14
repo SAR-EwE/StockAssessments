@@ -24,3 +24,7 @@ desktop.ini
 
 # Local Claude Code settings
 .claude/settings.local.json
+
+# Local working files (not pipeline inputs or outputs)
+output/ecopath_inputs.xlsx
+data/ts1_SAR MICE timeseries 1995-2022 annual redsnapperfleet.csv
